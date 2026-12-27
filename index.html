@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Live Flight Tracker — China, Vietnam &amp; Thailand (26 Routes)</title>
-  <link rel="stylesheet" href="css/styles.css?v=9" />
+  <link rel="stylesheet" href="css/styles.css?v=10" />
 </head>
 <body>
   <div class="app-shell">
@@ -72,8 +72,8 @@
         </div>
 
         <select id="sortSelect" class="sort-inline" aria-label="Sort flights">
+          <option value="worth">Sort: Most Value → Least Value</option>
           <option value="time">Sort: Flight Time (Earliest → Latest)</option>
-          <option value="worth">Sort: Most Worth (Best Value)</option>
           <option value="studentFare">Sort: Lowest Student Price</option>
           <option value="listedFare">Sort: Lowest Adult Price</option>
           <option value="allIn">Sort: Lowest Total Trip Cost</option>
@@ -130,7 +130,7 @@
       <!-- Route Cards Grid -->
       <section class="section-heading">
         <h2>All Flights <span id="visibleCount" class="count-badge">26</span></h2>
-        <span class="hint-text">Ordered by <strong>departure flight time</strong>. Click <strong>Compare airlines</strong> on any card to see every airline &amp; price difference.</span>
+        <span class="hint-text">Ordered from <strong>Most Value → Least Value</strong> (China prioritizes <strong>SQ</strong>). Click <strong>Compare airlines</strong> to expand all options.</span>
       </section>
       <section id="routesGrid" class="routes-grid" aria-live="polite"></section>
 
@@ -288,6 +288,6 @@ Vietnam: Mar – Apr 2027 (min 10 days)</pre>
     </div>
   </div>
 
-  <script src="js/app.js?v=9"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 </html>

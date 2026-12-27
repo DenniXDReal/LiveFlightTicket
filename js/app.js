@@ -14,7 +14,7 @@
     region: "ALL",
     pickRegion: "ALL",
     search: "",
-    sortBy: "time", // Default: follow by flight departure time!
+    sortBy: "worth", // Default: Most Value -> Least Value!
     selectedCompare: new Set(),
     expandedRoutes: new Set(),
     computed: [],
@@ -290,34 +290,55 @@
     return "https://www.singaporeair.com/en_UK/sg/plan-travel/promotions/student-privileges/";
   }
 
+  function tripComUrl(route) {
+    const dep = route.sampleDepartDate || "2027-03-10";
+    const ret = route.sampleReturnDate || "2027-03-24";
+    return `https://sg.trip.com/flights/singapore-to-${encodeURIComponent(
+      route.city.toLowerCase().replace(/[^a-z0-9]+/g, "-")
+    )}/tickets-sin-${route.code.toLowerCase()}?dcity=sin&acity=${route.code.toLowerCase()}&ddate=${dep}&rdate=${ret}&flighttype=rt&class=y&quantity=1&curr=SGD`;
+  }
+
   function renderTopPicks(allComputed) {
     const byWorth = [...allComputed].sort((a, b) => b.worthScore - a.worthScore);
     let picks = [];
 
     if (state.pickRegion === "ALL") {
-      const bestChina = byWorth.find((r) => r.region === "China");
+      // For China, prioritize Singapore Airlines (SQ) routes mainly!
+      const bestChina =
+        byWorth.find((r) => r.region === "China" && r.anchorIsSQ) ||
+        byWorth.find((r) => r.region === "China");
       const bestVietnam = byWorth.find((r) => r.region === "Vietnam");
       const bestThailand =
         byWorth.find((r) => r.region === "Thailand" && r.preferred) ||
         byWorth.find((r) => r.region === "Thailand");
       picks = [
-        { badge: "🇨🇳 Best China Pick (7–27 Mar)", cls: "pick-overall", r: bestChina },
+        { badge: "🇨🇳 Best China Pick (SQ · 7–27 Mar)", cls: "pick-overall", r: bestChina },
         { badge: "🇻🇳 Best Vietnam Pick (Mar–Apr)", cls: "", r: bestVietnam },
         { badge: "🇹🇭 Best Thailand Pick (Mar–Apr · Preferred)", cls: "", r: bestThailand },
       ].filter((p) => p.r);
     } else {
       const regionLabel =
         state.pickRegion === "China"
-          ? "🇨🇳 China (7–27 Mar)"
+          ? "🇨🇳 China (SQ Main · 7–27 Mar)"
           : state.pickRegion === "Vietnam"
           ? "🇻🇳 Vietnam (Mar–Apr)"
           : "🇹🇭 Thailand (Mar–Apr)";
       const topList = byWorth
         .filter((r) => r.region === state.pickRegion)
-        .sort((a, b) => (b.preferred ? 1 : 0) - (a.preferred ? 1 : 0) || b.worthScore - a.worthScore)
+        .sort((a, b) => {
+          if (state.pickRegion === "China") {
+            const sqDiff = (b.anchorIsSQ ? 1 : 0) - (a.anchorIsSQ ? 1 : 0);
+            if (sqDiff !== 0) return sqDiff;
+          }
+          if (state.pickRegion === "Thailand") {
+            const prefDiff = (b.preferred ? 1 : 0) - (a.preferred ? 1 : 0);
+            if (prefDiff !== 0) return prefDiff;
+          }
+          return b.worthScore - a.worthScore;
+        })
         .slice(0, 3);
       picks = topList.map((r, i) => ({
-        badge: `${regionLabel} · #${i + 1}${r.preferred ? " ★ Preferred" : ""}`,
+        badge: `${regionLabel} · #${i + 1}${r.preferred ? " ★ Preferred" : ""}${r.region === "China" && r.anchorIsSQ ? " · SQ" : ""}`,
         cls: i === 0 ? "pick-overall" : "",
         r,
       }));
@@ -592,8 +613,8 @@
           <div class="route-actions">
             <div class="action-links">
               <a class="btn btn-primary btn-sm" href="${googleFlightsUrl(r, "")}" target="_blank" rel="noopener">All Airlines ↗</a>
-              <a class="btn btn-secondary btn-sm" href="${googleFlightsUrl(r, "SQ")}" target="_blank" rel="noopener">SQ Only ↗</a>
-              <a class="btn btn-secondary btn-sm" href="${siaUrl()}" target="_blank" rel="noopener">SIA Student ↗</a>
+              <a class="btn btn-secondary btn-sm" href="${tripComUrl(r)}" target="_blank" rel="noopener">Trip.com ↗</a>
+              <a class="btn btn-secondary btn-sm" href="${siaUrl()}" target="_blank" rel="noopener">SQ Official ↗</a>
               <button type="button" class="btn btn-secondary btn-sm" data-detail="${r.code}">Budget</button>
             </div>
             <label class="compare-check">
@@ -672,9 +693,9 @@
         <strong>eSIM:</strong> ${state.excludeEsim ? "Not included" : fmtSGD(r.esimTotal)}
       </div>
       <div class="form-actions" style="margin-top:14px;">
-        <a class="btn btn-primary" href="${googleFlightsUrl(r, "")}" target="_blank" rel="noopener">Compare All Airlines ↗</a>
-        <a class="btn btn-secondary" href="${googleFlightsUrl(r, "SQ")}" target="_blank" rel="noopener">SQ Only ↗</a>
-        <a class="btn btn-secondary" href="${siaUrl()}" target="_blank" rel="noopener">SIA Student Site ↗</a>
+        <a class="btn btn-primary" href="${googleFlightsUrl(r, "")}" target="_blank" rel="noopener">Google Flights ↗</a>
+        <a class="btn btn-secondary" href="${tripComUrl(r)}" target="_blank" rel="noopener">Trip.com ↗</a>
+        <a class="btn btn-secondary" href="${siaUrl()}" target="_blank" rel="noopener">SQ Official ↗</a>
       </div>
     `;
     els.detailModal.classList.remove("hidden");
