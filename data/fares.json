@@ -1,11 +1,11 @@
 {
-  "lastUpdated": "2026-12-27T23:45:19+08:00",
+  "lastUpdated": "2026-12-28T00:10:45+08:00",
   "origin": "SIN",
   "airline": "Singapore Airlines",
   "airlineCode": "SQ",
   "currency": "SGD",
   "updaterMode": "live_feed",
-  "notes": "Updated 11/11 routes with multi-airline live fares on 2026-12-27.",
+  "notes": "Updated 10/11 routes live at 28 Dec 2026, 00:10 SGT (China: 7–27 Mar 2027, Vietnam: Mar–Apr 2027).",
   "routes": [
     {
       "code": "PEK",
@@ -29,7 +29,7 @@
       "sampleReturnDate": "2027-03-24",
       "sampleDays": 15,
       "source": "live_feed",
-      "sourceLabel": "Live Multi-Airline (2026-12-27)",
+      "sourceLabel": "Live (2026-12-28)",
       "weatherMarch": "Crisp cool, 2°C – 13°C",
       "hotelPerRoomSGD": 72,
       "hotelRangeLabel": "SGD 55–90",
@@ -48,11 +48,12 @@
       "neighborhoods": "Dongcheng (Wangfujing/Dongdan) or Xicheng (Xidan/Qianmen)",
       "verdict": "#1 Value Pick — Low Economy Lite bucket (SGD 416) returned on Dec 26. Best all-in ratio in China with base-camp rail trips.",
       "valueBonus": 18,
-      "bestWindowNote": "Cheapest live SQ non-stop: 2027-03-10 to 2027-03-24 (15 days)",
+      "bestWindowNote": "7 Mar – 27 Mar 2027 · cheapest SQ: 2027-03-10 to 2027-03-24 (15d)",
       "airlines": [
         {
           "airline": "Singapore Airlines",
           "code": "SQ",
+          "flightNumber": "SQ806",
           "isSQ": true,
           "isLCC": false,
           "priceSGD": 463,
@@ -62,11 +63,13 @@
           "plane": "Boeing 787",
           "stops": 0,
           "departDate": "2027-03-10",
-          "returnDate": "2027-03-24"
+          "returnDate": "2027-03-24",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         },
         {
           "airline": "Air China",
           "code": "CA",
+          "flightNumber": "CA976",
           "isSQ": false,
           "isLCC": false,
           "priceSGD": 1376,
@@ -75,10 +78,14 @@
           "durationLabel": "5h 55m",
           "plane": "Airbus A330",
           "stops": 0,
-          "departDate": "2027-03-10",
-          "returnDate": "2027-03-24"
+          "departDate": "2027-03-07",
+          "returnDate": "2027-03-17",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         }
-      ]
+      ],
+      "scanWindowLabel": "7 Mar – 27 Mar 2027",
+      "sqFlightNumber": "SQ806",
+      "checkedAt": "2026-12-28T00:10:45+08:00"
     },
     {
       "code": "PKX",
@@ -92,16 +99,16 @@
       "sampleTimes": "SQ810 12:30 AM–6:35 AM",
       "durationHours": 6.08,
       "durationLabel": "6h 05m",
-      "publicFareSGD": 603,
-      "publicFareHighSGD": 603,
+      "publicFareSGD": 569,
+      "publicFareHighSGD": 569,
       "dec20FareSGD": 468,
       "baselineFareSGD": 422,
       "isPromoLikely": false,
-      "sampleDepartDate": "2027-03-15",
-      "sampleReturnDate": "2027-03-25",
-      "sampleDays": 11,
+      "sampleDepartDate": "2027-03-10",
+      "sampleReturnDate": "2027-03-24",
+      "sampleDays": 15,
       "source": "live_feed",
-      "sourceLabel": "Live Multi-Airline (2026-12-27)",
+      "sourceLabel": "Live (2026-12-28)",
       "weatherMarch": "Crisp cool, 2°C – 13°C",
       "hotelPerRoomSGD": 72,
       "hotelRangeLabel": "SGD 55–90",
@@ -120,23 +127,30 @@
       "neighborhoods": "Dongcheng or Xicheng (~20 min rail via Caoqiao Line 10/19)",
       "verdict": "Great backup if PEK afternoon slot sells out; 20-min Daxing Express straight to Line 10/19.",
       "valueBonus": 15,
-      "bestWindowNote": "Cheapest live SQ non-stop: 2027-03-15 to 2027-03-25 (11 days)",
+      "bestWindowNote": "7 Mar – 27 Mar 2027 · cheapest SQ: 2027-03-10 to 2027-03-24 (15d)",
       "airlines": [
         {
           "airline": "Singapore Airlines",
           "code": "SQ",
+          "flightNumber": "SQ810",
           "isSQ": true,
           "isLCC": false,
-          "priceSGD": 603,
+          "priceSGD": 569,
           "departTime": "00:30",
           "arrivalTime": "06:35",
           "durationLabel": "6h 05m",
           "plane": "Airbus A350",
           "stops": 0,
-          "departDate": "2027-03-15",
-          "returnDate": "2027-03-25"
+          "departDate": "2027-03-10",
+          "returnDate": "2027-03-24",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         }
-      ]
+      ],
+      "scanWindowLabel": "7 Mar – 27 Mar 2027",
+      "sqFlightNumber": "SQ810",
+      "sqDepartTime": "00:30",
+      "sqArrivalTime": "06:35",
+      "checkedAt": "2026-12-28T00:10:45+08:00"
     },
     {
       "code": "TFU",
@@ -159,7 +173,7 @@
       "sampleReturnDate": "2027-03-24",
       "sampleDays": 15,
       "source": "live_feed",
-      "sourceLabel": "Live Multi-Airline (2026-12-27)",
+      "sourceLabel": "Live (2026-12-28)",
       "weatherMarch": "Mild cool, 10°C – 18°C",
       "hotelPerRoomSGD": 58,
       "hotelRangeLabel": "SGD 45–70",
@@ -178,11 +192,12 @@
       "neighborhoods": "Chunxi Road / Taikoo Li or Kuanzhai Alley",
       "verdict": "Best runner-up! Broke under SGD 500 (down from SGD 627 earlier). Cheaper hotels than Beijing + easy rail to Chongqing.",
       "valueBonus": 17,
-      "bestWindowNote": "Cheapest live SQ non-stop: 2027-03-10 to 2027-03-24 (15 days)",
+      "bestWindowNote": "7 Mar – 27 Mar 2027 · cheapest SQ: 2027-03-10 to 2027-03-24 (15d)",
       "airlines": [
         {
           "airline": "Singapore Airlines",
           "code": "SQ",
+          "flightNumber": "SQ846",
           "isSQ": true,
           "isLCC": false,
           "priceSGD": 539,
@@ -192,9 +207,15 @@
           "plane": "Boeing 787",
           "stops": 0,
           "departDate": "2027-03-10",
-          "returnDate": "2027-03-24"
+          "returnDate": "2027-03-24",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         }
-      ]
+      ],
+      "scanWindowLabel": "7 Mar – 27 Mar 2027",
+      "sqFlightNumber": "SQ846",
+      "sqDepartTime": "02:10",
+      "sqArrivalTime": "06:55",
+      "checkedAt": "2026-12-28T00:10:45+08:00"
     },
     {
       "code": "HGH",
@@ -217,7 +238,7 @@
       "sampleReturnDate": "2027-03-23",
       "sampleDays": 10,
       "source": "live_feed",
-      "sourceLabel": "Live Multi-Airline (2026-12-27)",
+      "sourceLabel": "Live (2026-12-28)",
       "weatherMarch": "Cool spring, 7°C – 16°C",
       "hotelPerRoomSGD": 62,
       "hotelRangeLabel": "SGD 50–75",
@@ -236,25 +257,28 @@
       "neighborhoods": "Wulin Square / Hubin (near West Lake & Metro Line 1)",
       "verdict": "Smart backdoor to East China loop — cheaper than PVG directly (SGD 528–560) with lower hotel rates.",
       "valueBonus": 15,
-      "bestWindowNote": "Cheapest live SQ non-stop: 2027-03-14 to 2027-03-23 (10 days)",
+      "bestWindowNote": "7 Mar – 27 Mar 2027 · cheapest SQ: 2027-03-14 to 2027-03-23 (10d)",
       "airlines": [
         {
           "airline": "Scoot",
           "code": "TR",
+          "flightNumber": "TR188",
           "isSQ": false,
           "isLCC": true,
-          "priceSGD": 519,
+          "priceSGD": 446,
           "departTime": "16:45",
           "arrivalTime": "21:55",
           "durationLabel": "5h 10m",
           "plane": "Boeing 787",
           "stops": 0,
-          "departDate": "2027-03-14",
-          "returnDate": "2027-03-23"
+          "departDate": "2027-03-07",
+          "returnDate": "2027-03-17",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         },
         {
           "airline": "Singapore Airlines",
           "code": "SQ",
+          "flightNumber": "SQ838",
           "isSQ": true,
           "isLCC": false,
           "priceSGD": 529,
@@ -264,9 +288,13 @@
           "plane": "Boeing 787",
           "stops": 0,
           "departDate": "2027-03-14",
-          "returnDate": "2027-03-23"
+          "returnDate": "2027-03-23",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         }
-      ]
+      ],
+      "scanWindowLabel": "7 Mar – 27 Mar 2027",
+      "sqFlightNumber": "SQ838",
+      "checkedAt": "2026-12-28T00:10:45+08:00"
     },
     {
       "code": "SZX",
@@ -289,7 +317,7 @@
       "sampleReturnDate": "2027-03-25",
       "sampleDays": 11,
       "source": "live_feed",
-      "sourceLabel": "Live Multi-Airline (2026-12-27)",
+      "sourceLabel": "Live (2026-12-28)",
       "weatherMarch": "Warm subtropical, 16°C – 23°C",
       "hotelPerRoomSGD": 68,
       "hotelRangeLabel": "SGD 55–85",
@@ -307,25 +335,44 @@
       "neighborhoods": "Futian or Nanshan",
       "verdict": "Dropped SGD 54 since Dec 20! Shorter 4h 15m flight + ultra-fast bullet train to Hong Kong & Guangzhou.",
       "valueBonus": 12,
-      "bestWindowNote": "Cheapest live SQ non-stop: 2027-03-15 to 2027-03-25 (11 days)",
+      "bestWindowNote": "7 Mar – 27 Mar 2027 · cheapest SQ: 2027-03-15 to 2027-03-25 (11d)",
       "airlines": [
+        {
+          "airline": "China Southern",
+          "code": "CZ",
+          "flightNumber": "CZ8048",
+          "isSQ": false,
+          "isLCC": false,
+          "priceSGD": 462,
+          "departTime": "",
+          "arrivalTime": "01:25",
+          "durationLabel": "4h 25m",
+          "plane": "Airbus A321neo",
+          "stops": 0,
+          "departDate": "2027-03-07",
+          "returnDate": "2027-03-17",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
+        },
         {
           "airline": "Shenzhen",
           "code": "ZH",
+          "flightNumber": "ZH230",
           "isSQ": false,
           "isLCC": false,
           "priceSGD": 485,
-          "departTime": "13:40",
+          "departTime": "18:25",
           "arrivalTime": "",
-          "durationLabel": "4h 20m",
-          "plane": "Airbus A321",
+          "durationLabel": "4h 35m",
+          "plane": "Airbus A330",
           "stops": 0,
-          "departDate": "2027-03-15",
-          "returnDate": "2027-03-25"
+          "departDate": "2027-03-07",
+          "returnDate": "2027-03-17",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         },
         {
           "airline": "Singapore Airlines",
           "code": "SQ",
+          "flightNumber": "SQ856",
           "isSQ": true,
           "isLCC": false,
           "priceSGD": 513,
@@ -335,23 +382,13 @@
           "plane": "Boeing 737MAX 8 Passenger",
           "stops": 0,
           "departDate": "2027-03-15",
-          "returnDate": "2027-03-25"
-        },
-        {
-          "airline": "China Southern",
-          "code": "CZ",
-          "isSQ": false,
-          "isLCC": false,
-          "priceSGD": 540,
-          "departTime": "",
-          "arrivalTime": "01:25",
-          "durationLabel": "4h 25m",
-          "plane": "Airbus A321neo",
-          "stops": 0,
-          "departDate": "2027-03-10",
-          "returnDate": "2027-03-24"
+          "returnDate": "2027-03-25",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         }
-      ]
+      ],
+      "scanWindowLabel": "7 Mar – 27 Mar 2027",
+      "sqFlightNumber": "SQ856",
+      "checkedAt": "2026-12-28T00:10:45+08:00"
     },
     {
       "code": "PVG",
@@ -365,7 +402,7 @@
       ],
       "sampleTimes": "SQ836 5:00 PM / SQ828 7:20 AM",
       "durationHours": 5.42,
-      "durationLabel": "5h 25m",
+      "durationLabel": "5h 20m",
       "publicFareSGD": 547,
       "publicFareHighSGD": 547,
       "dec20FareSGD": 560,
@@ -375,7 +412,7 @@
       "sampleReturnDate": "2027-03-23",
       "sampleDays": 10,
       "source": "live_feed",
-      "sourceLabel": "Live Multi-Airline (2026-12-27)",
+      "sourceLabel": "Live (2026-12-28)",
       "weatherMarch": "Cool spring, 6°C – 15°C",
       "hotelPerRoomSGD": 90,
       "hotelRangeLabel": "SGD 70–110",
@@ -393,25 +430,28 @@
       "neighborhoods": "People's Square / Jing'an (or stay 2–3 nights in Suzhou to save)",
       "verdict": "Solid drop vs Dec 20 (↓ SGD 25–32), but higher hotel rates than Beijing, Chengdu, or Hangzhou.",
       "valueBonus": 13,
-      "bestWindowNote": "Cheapest live SQ non-stop: 2027-03-14 to 2027-03-23 (10 days)",
+      "bestWindowNote": "7 Mar – 27 Mar 2027 · cheapest SQ: 2027-03-14 to 2027-03-23 (10d)",
       "airlines": [
         {
           "airline": "Spring",
           "code": "9C",
+          "flightNumber": "9C7678",
           "isSQ": false,
           "isLCC": true,
           "priceSGD": 401,
-          "departTime": "06:30",
-          "arrivalTime": "11:45",
+          "departTime": "17:40",
+          "arrivalTime": "22:55",
           "durationLabel": "5h 15m",
           "plane": "Airbus A320",
           "stops": 0,
-          "departDate": "2027-03-15",
-          "returnDate": "2027-03-25"
+          "departDate": "2027-03-07",
+          "returnDate": "2027-03-17",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         },
         {
           "airline": "Singapore Airlines",
           "code": "SQ",
+          "flightNumber": "SQ836",
           "isSQ": true,
           "isLCC": false,
           "priceSGD": 547,
@@ -421,9 +461,13 @@
           "plane": "Boeing 787",
           "stops": 0,
           "departDate": "2027-03-14",
-          "returnDate": "2027-03-23"
+          "returnDate": "2027-03-23",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         }
-      ]
+      ],
+      "scanWindowLabel": "7 Mar – 27 Mar 2027",
+      "sqFlightNumber": "SQ836",
+      "checkedAt": "2026-12-28T00:10:45+08:00"
     },
     {
       "code": "CAN",
@@ -436,7 +480,7 @@
       ],
       "sampleTimes": "SQ852 9:00 PM–1:15 AM+1",
       "durationHours": 4.25,
-      "durationLabel": "4h 15m",
+      "durationLabel": "4h 05m",
       "publicFareSGD": 679,
       "publicFareHighSGD": 679,
       "dec20FareSGD": 654,
@@ -446,7 +490,7 @@
       "sampleReturnDate": "2027-03-24",
       "sampleDays": 15,
       "source": "live_feed",
-      "sourceLabel": "Live Multi-Airline (2026-12-27)",
+      "sourceLabel": "Live (2026-12-28)",
       "weatherMarch": "Warm humid, 16°C – 23°C",
       "hotelPerRoomSGD": 62,
       "hotelRangeLabel": "SGD 50–78",
@@ -465,11 +509,12 @@
       "neighborhoods": "Yuexiu / Tianhe (near Beijing Road or Zhujiang New Town)",
       "verdict": "Biggest drop on the board (↓ SGD 125 vs Dec 20!). Food paradise with easy Greater Bay rail hops.",
       "valueBonus": 12,
-      "bestWindowNote": "Cheapest live SQ non-stop: 2027-03-10 to 2027-03-24 (15 days)",
+      "bestWindowNote": "7 Mar – 27 Mar 2027 · cheapest SQ: 2027-03-10 to 2027-03-24 (15d)",
       "airlines": [
         {
           "airline": "China Southern",
           "code": "CZ",
+          "flightNumber": "CZ3040",
           "isSQ": false,
           "isLCC": false,
           "priceSGD": 513,
@@ -479,11 +524,13 @@
           "plane": "Airbus A321neo",
           "stops": 0,
           "departDate": "2027-03-10",
-          "returnDate": "2027-03-24"
+          "returnDate": "2027-03-24",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         },
         {
           "airline": "Singapore Airlines",
           "code": "SQ",
+          "flightNumber": "SQ850",
           "isSQ": true,
           "isLCC": false,
           "priceSGD": 679,
@@ -493,9 +540,15 @@
           "plane": "Boeing 787",
           "stops": 0,
           "departDate": "2027-03-10",
-          "returnDate": "2027-03-24"
+          "returnDate": "2027-03-24",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         }
-      ]
+      ],
+      "scanWindowLabel": "7 Mar – 27 Mar 2027",
+      "sqFlightNumber": "SQ850",
+      "sqDepartTime": "08:05",
+      "sqArrivalTime": "12:10",
+      "checkedAt": "2026-12-28T00:10:45+08:00"
     },
     {
       "code": "XMN",
@@ -553,7 +606,8 @@
           "departDate": "2027-03-10",
           "returnDate": "2027-03-24"
         }
-      ]
+      ],
+      "scanWindowLabel": "7 Mar – 27 Mar 2027"
     },
     {
       "code": "CKG",
@@ -567,16 +621,16 @@
       "sampleTimes": "SQ818 5h 00m non-stop",
       "durationHours": 5.0,
       "durationLabel": "5h 00m",
-      "publicFareSGD": 747,
-      "publicFareHighSGD": 747,
+      "publicFareSGD": 1397,
+      "publicFareHighSGD": 1397,
       "dec20FareSGD": 747,
       "baselineFareSGD": 747,
       "isPromoLikely": false,
-      "sampleDepartDate": "2027-03-16",
-      "sampleReturnDate": "2027-03-26",
+      "sampleDepartDate": "2027-03-07",
+      "sampleReturnDate": "2027-03-17",
       "sampleDays": 11,
       "source": "live_feed",
-      "sourceLabel": "Live Multi-Airline (2026-12-27)",
+      "sourceLabel": "Live (2026-12-28)",
       "weatherMarch": "Cool misty, 11°C – 18°C",
       "hotelPerRoomSGD": 56,
       "hotelRangeLabel": "SGD 45–68",
@@ -594,23 +648,46 @@
       "neighborhoods": "Jiefangbei / Hongyadong",
       "verdict": "Skip flying direct! Fly into Chengdu (TFU) instead and take a 1–1.5 hr bullet train to save ~SGD 200+/pax.",
       "valueBonus": 6,
-      "bestWindowNote": "Direct route overpriced — use TFU rail hack",
+      "bestWindowNote": "7 Mar – 27 Mar 2027 · cheapest SQ: 2027-03-07 to 2027-03-17 (11d)",
       "airlines": [
         {
           "airline": "Chongqing Airlines",
           "code": "OQ",
+          "flightNumber": "OQ2096",
           "isSQ": false,
           "isLCC": false,
-          "priceSGD": 417,
+          "priceSGD": 460,
           "departTime": "14:35",
           "arrivalTime": "19:35",
           "durationLabel": "5h 00m",
           "plane": "Airbus A320neo",
           "stops": 0,
-          "departDate": "2027-03-16",
-          "returnDate": "2027-03-26"
+          "departDate": "2027-03-10",
+          "returnDate": "2027-03-24",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
+        },
+        {
+          "airline": "Singapore Airlines",
+          "code": "SQ",
+          "flightNumber": "SQ818",
+          "isSQ": true,
+          "isLCC": false,
+          "priceSGD": 1397,
+          "departTime": "08:15",
+          "arrivalTime": "13:15",
+          "durationLabel": "5h 00m",
+          "plane": "Boeing 737MAX 8 Passenger",
+          "stops": 0,
+          "departDate": "2027-03-07",
+          "returnDate": "2027-03-17",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         }
-      ]
+      ],
+      "scanWindowLabel": "7 Mar – 27 Mar 2027",
+      "sqFlightNumber": "SQ818",
+      "sqDepartTime": "08:15",
+      "sqArrivalTime": "13:15",
+      "checkedAt": "2026-12-28T00:10:45+08:00"
     },
     {
       "code": "SGN",
@@ -625,7 +702,7 @@
       ],
       "sampleTimes": "Multiple daily non-stops (2h 15m)",
       "durationHours": 2.25,
-      "durationLabel": "2h 15m",
+      "durationLabel": "2h 10m",
       "publicFareSGD": 257,
       "publicFareHighSGD": 257,
       "dec20FareSGD": 380,
@@ -635,7 +712,7 @@
       "sampleReturnDate": "2027-03-24",
       "sampleDays": 15,
       "source": "live_feed",
-      "sourceLabel": "Live Multi-Airline (2026-12-27)",
+      "sourceLabel": "Live (2026-12-28)",
       "weatherMarch": "Hot dry, 25°C – 35°C",
       "hotelPerRoomSGD": 52,
       "hotelRangeLabel": "SGD 38–70",
@@ -654,11 +731,12 @@
       "neighborhoods": "District 1 (Ben Thanh / Nguyen Hue)",
       "verdict": "Lowest upfront budget overall! Very short 2h 15m flight + cheap hotels/food — note hot March weather.",
       "valueBonus": 14,
-      "bestWindowNote": "Cheapest live SQ non-stop: 2027-03-10 to 2027-03-24 (15 days)",
+      "bestWindowNote": "Mar – Apr 2027 · cheapest SQ: 2027-03-10 to 2027-03-24 (15d)",
       "airlines": [
         {
           "airline": "Vietnam Airlines",
           "code": "VN",
+          "flightNumber": "VN656",
           "isSQ": false,
           "isLCC": false,
           "priceSGD": 220,
@@ -668,25 +746,29 @@
           "plane": "Airbus A321",
           "stops": 0,
           "departDate": "2027-03-10",
-          "returnDate": "2027-03-24"
+          "returnDate": "2027-03-24",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         },
         {
           "airline": "Scoot",
           "code": "TR",
+          "flightNumber": "TR596",
           "isSQ": false,
           "isLCC": true,
           "priceSGD": 227,
-          "departTime": "06:50",
-          "arrivalTime": "08:05",
+          "departTime": "15:40",
+          "arrivalTime": "16:55",
           "durationLabel": "2h 15m",
           "plane": "Airbus A320neo",
           "stops": 0,
-          "departDate": "2027-03-15",
-          "returnDate": "2027-03-25"
+          "departDate": "2027-03-20",
+          "returnDate": "2027-03-31",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         },
         {
           "airline": "Singapore Airlines",
           "code": "SQ",
+          "flightNumber": "SQ188",
           "isSQ": true,
           "isLCC": false,
           "priceSGD": 257,
@@ -696,9 +778,13 @@
           "plane": "Boeing 737MAX 8 Passenger",
           "stops": 0,
           "departDate": "2027-03-10",
-          "returnDate": "2027-03-24"
+          "returnDate": "2027-03-24",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         }
-      ]
+      ],
+      "scanWindowLabel": "Mar – Apr 2027",
+      "sqFlightNumber": "SQ188",
+      "checkedAt": "2026-12-28T00:10:45+08:00"
     },
     {
       "code": "DAD",
@@ -723,7 +809,7 @@
       "sampleReturnDate": "2027-03-24",
       "sampleDays": 15,
       "source": "live_feed",
-      "sourceLabel": "Live Multi-Airline (2026-12-27)",
+      "sourceLabel": "Live (2026-12-28)",
       "weatherMarch": "Warm pleasant dry, 21°C – 28°C",
       "hotelPerRoomSGD": 58,
       "hotelRangeLabel": "SGD 42–78",
@@ -742,11 +828,28 @@
       "neighborhoods": "My Khe Beach / An Thuong or Han River",
       "verdict": "Incredible sweet spot for March! Dry beach + Hoi An + Hue rail, short 2h 45m flight, affordable resorts.",
       "valueBonus": 16,
-      "bestWindowNote": "Cheapest live SQ non-stop: 2027-03-10 to 2027-03-24 (15 days)",
+      "bestWindowNote": "Mar – Apr 2027 · cheapest SQ: 2027-03-10 to 2027-03-24 (15d)",
       "airlines": [
+        {
+          "airline": "Vietnam Airlines",
+          "code": "VN",
+          "flightNumber": "VN690",
+          "isSQ": false,
+          "isLCC": false,
+          "priceSGD": 526,
+          "departTime": "19:40",
+          "arrivalTime": "21:30",
+          "durationLabel": "2h 50m",
+          "plane": "Airbus A321",
+          "stops": 0,
+          "departDate": "2027-04-05",
+          "returnDate": "2027-04-16",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
+        },
         {
           "airline": "Singapore Airlines",
           "code": "SQ",
+          "flightNumber": "SQ174",
           "isSQ": true,
           "isLCC": false,
           "priceSGD": 613,
@@ -756,9 +859,19 @@
           "plane": "Boeing 737MAX 8 Passenger",
           "stops": 0,
           "departDate": "2027-03-10",
-          "returnDate": "2027-03-24"
+          "returnDate": "2027-03-24",
+          "checkedAt": "2026-12-28T00:10:45+08:00"
         }
-      ]
+      ],
+      "scanWindowLabel": "Mar – Apr 2027",
+      "sqFlightNumber": "SQ174",
+      "sqDepartTime": "14:10",
+      "sqArrivalTime": "15:55",
+      "checkedAt": "2026-12-28T00:10:45+08:00"
     }
-  ]
+  ],
+  "windows": {
+    "China": "7 Mar – 27 Mar 2027 (min 10 days)",
+    "Vietnam": "Mar – Apr 2027 (min 10 days)"
+  }
 }

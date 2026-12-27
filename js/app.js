@@ -5,15 +5,12 @@
     faresData: null,
     historyData: null,
     memoryData: null,
-    dateFrom: "2027-03-07",
-    dateTo: "2027-03-27",
     tripDays: 11,
     roomSplit: 2,
     discountPct: 10,
     discountMode: "base", // "base" (72% share) | "total"
     applyToPromo: false,
     excludeEsim: true,
-    strictWindow: false,
     region: "ALL",
     search: "",
     sortBy: "worth",
@@ -26,8 +23,8 @@
     lastUpdatedText: document.getElementById("lastUpdatedText"),
     statusBanner: document.getElementById("statusBanner"),
     refreshBtn: document.getElementById("refreshBtn"),
-    dateFrom: document.getElementById("dateFrom"),
-    dateTo: document.getElementById("dateTo"),
+    picksGrid: document.getElementById("picksGrid"),
+    settingsSummary: document.getElementById("settingsSummary"),
     tripDays: document.getElementById("tripDays"),
     tripDaysLabel: document.getElementById("tripDaysLabel"),
     roomSplit: document.getElementById("roomSplit"),
@@ -36,7 +33,6 @@
     discountMode: document.getElementById("discountMode"),
     applyToPromo: document.getElementById("applyToPromo"),
     excludeEsim: document.getElementById("excludeEsim"),
-    strictWindow: document.getElementById("strictWindow"),
     regionTabs: document.getElementById("regionTabs"),
     searchInput: document.getElementById("searchInput"),
     sortSelect: document.getElementById("sortSelect"),
@@ -44,14 +40,6 @@
     costBreakdownChart: document.getElementById("costBreakdownChart"),
     routesGrid: document.getElementById("routesGrid"),
     visibleCount: document.getElementById("visibleCount"),
-    kpiTopWorth: document.getElementById("kpiTopWorth"),
-    kpiTopWorthMeta: document.getElementById("kpiTopWorthMeta"),
-    kpiCheapestFlight: document.getElementById("kpiCheapestFlight"),
-    kpiCheapestFlightMeta: document.getElementById("kpiCheapestFlightMeta"),
-    kpiCheapestTrip: document.getElementById("kpiCheapestTrip"),
-    kpiCheapestTripMeta: document.getElementById("kpiCheapestTripMeta"),
-    kpiBiggestDrop: document.getElementById("kpiBiggestDrop"),
-    kpiBiggestDropMeta: document.getElementById("kpiBiggestDropMeta"),
     historyRegionFilter: document.getElementById("historyRegionFilter"),
     historyChartWrap: document.getElementById("historyChartWrap"),
     historyTable: document.getElementById("historyTable"),
@@ -76,6 +64,29 @@
 
   function fmtSGD(num) {
     return "SGD " + Math.round(num).toLocaleString("en-SG");
+  }
+
+  function fmtShortDate(iso) {
+    if (!iso) return "—";
+    const d = new Date(iso + "T00:00:00");
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  function fmtTimestamp(iso) {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    if (isNaN(d)) return iso;
+    return (
+      d.toLocaleString("en-SG", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }) + " SGT"
+    );
   }
 
   function escapeHtml(str) {
@@ -106,17 +117,7 @@
     state.historyData = history;
     state.memoryData = memory;
 
-    const dt = new Date(fares.lastUpdated);
-    const label = isNaN(dt)
-      ? fares.lastUpdated
-      : dt.toLocaleString("en-SG", {
-          day: "2-digit",
-          month: "short",
-          hour: "2-digit",
-          minute: "2-digit",
-        });
-    els.lastUpdatedText.textContent = `Updated ${label} (${fares.updaterMode === "live_feed" ? "Live" : "PDF Seed"})`;
-
+    els.lastUpdatedText.textContent = `Checked ${fmtTimestamp(fares.lastUpdated)}`;
     populateLogSelect();
     renderMemoryTab();
     recalculateAndRender();
@@ -124,8 +125,9 @@
   }
 
   function computeRouteMetrics(route) {
-    const days = state.tripDays;
-    const nights = Math.max(days - 1, 9);
+    const days = route.sampleDays || state.tripDays;
+    const calcDays = state.tripDays;
+    const nights = Math.max(calcDays - 1, 9);
     const baseShare = state.memoryData?.studentPrivileges?.typicalBaseFareShare ?? 0.72;
     const eligible = !route.isPromoLikely || state.applyToPromo;
 
@@ -138,7 +140,6 @@
     const studentFare = Math.round(listedFare - rawDiscount);
     const studentSaving = Math.round(rawDiscount);
 
-    // Room splitting logic matching PDF (triple rooms ~15% higher than twin, divided by 3)
     let hotelPerNightPerPax = route.hotelPerRoomSGD;
     if (state.roomSplit === 2) {
       hotelPerNightPerPax = route.hotelPerRoomSGD / 2;
@@ -148,25 +149,28 @@
     const hotelTotal = Math.round(hotelPerNightPerPax * nights);
 
     const railTotal = Math.round(route.trainSideTripsSGD);
-    const foodTotal = Math.round(route.foodPerDaySGD * days);
+    const foodTotal = Math.round(route.foodPerDaySGD * calcDays);
     const transportFactor = state.roomSplit === 3 ? 0.82 : state.roomSplit === 2 ? 0.92 : 1;
-    const transportTotal = Math.round(route.localTransportPerDaySGD * days * transportFactor);
+    const transportTotal = Math.round(route.localTransportPerDaySGD * calcDays * transportFactor);
     const attractionsTotal = Math.round(route.attractionsTotalSGD);
-    const insuranceFees = Math.round(route.insuranceBaseSGD + Math.max(0, days - 10) * 1.5);
-    const shoppingTotal = Math.round(route.shoppingDefaultSGD * (days / 11));
+    const insuranceFees = Math.round(route.insuranceBaseSGD + Math.max(0, calcDays - 10) * 1.5);
+    const shoppingTotal = Math.round(route.shoppingDefaultSGD * (calcDays / 11));
     const esimTotal = state.excludeEsim ? 0 : Math.round(route.esimCostSGD);
     const groundTotal = foodTotal + transportTotal + attractionsTotal + insuranceFees + shoppingTotal + esimTotal;
 
     const upfrontTotal = studentFare + hotelTotal + railTotal;
     const allInTotal = upfrontTotal + groundTotal;
-    const dropVsDec20 = route.dec20FareSGD - listedFare; // positive means cheaper
+    const dropVsDec20 = route.dec20FareSGD - listedFare;
 
-    // Window match check
-    const dep = route.sampleDepartDate;
-    const ret = route.sampleReturnDate;
-    const inWindow = dep >= state.dateFrom && ret <= state.dateTo;
+    const flightNumDisplay = route.sqFlightNumber || (route.flightNumbers || []).join(" / ") || "SQ";
+    const sqTiming =
+      route.sqDepartTime && route.sqArrivalTime
+        ? `${route.sqDepartTime} → ${route.sqArrivalTime}`
+        : route.sampleTimes || "";
+    const checkedTs = route.checkedAt || state.faresData?.lastUpdated || "";
+    const windowLabel =
+      route.scanWindowLabel || (route.region === "Vietnam" ? "Mar – Apr 2027" : "7 Mar – 27 Mar 2027");
 
-    // Historical series for sparkline
     const series = (state.historyData?.snapshots || [])
       .map((s) => ({ date: s.date, price: s.fares?.[route.code] }))
       .filter((p) => typeof p.price === "number");
@@ -177,6 +181,7 @@
       studentFare,
       studentSaving,
       discountApplied: eligible,
+      flightDays: days,
       nights,
       hotelTotal,
       railTotal,
@@ -189,9 +194,12 @@
       groundTotal,
       upfrontTotal,
       allInTotal,
-      costPerDay: Math.round(allInTotal / days),
+      costPerDay: Math.round(allInTotal / calcDays),
       dropVsDec20,
-      inWindow,
+      flightNumDisplay,
+      sqTiming,
+      checkedTs,
+      windowLabel,
       series,
     };
   }
@@ -210,29 +218,10 @@
       const dropBonus = Math.max(-5, Math.min(8, item.dropVsDec20 / 15));
       const experienceNorm = Math.min(1, (item.valueBonus || 10) / 18);
 
-      // Weighted score out of 100
       const raw = allInNorm * 40 + flightNorm * 24 + experienceNorm * 22 + durNorm * 8 + dropBonus + 6;
       const worthScore = Math.max(40, Math.min(99, Math.round(raw)));
       return { ...item, worthScore };
     });
-  }
-
-  function getBookingDates(route) {
-    const start = new Date(state.dateFrom + "T00:00:00");
-    const end = new Date(state.dateTo + "T00:00:00");
-    let dep = new Date((route.sampleDepartDate || state.dateFrom) + "T00:00:00");
-    if (isNaN(dep) || dep < start || dep > end) {
-      dep = new Date(start);
-    }
-    let ret = new Date(dep);
-    ret.setDate(ret.getDate() + (state.tripDays - 1));
-    if (ret > end && end > start) {
-      ret = new Date(end);
-      dep = new Date(ret);
-      dep.setDate(dep.getDate() - (state.tripDays - 1));
-    }
-    const iso = (d) => d.toISOString().slice(0, 10);
-    return { dep: iso(dep), ret: iso(ret) };
   }
 
   function encodeTfsLeg(dateStr, fromCode, toCode, airlineCode) {
@@ -240,10 +229,7 @@
     const dateBytes = enc(dateStr);
     const fromBytes = enc(fromCode.toUpperCase());
     const toBytes = enc(toCode.toUpperCase());
-    const body = [
-      0x12, dateBytes.length, ...dateBytes,
-      0x28, 0x00, // max_stops = 0 (non-stop)
-    ];
+    const body = [0x12, dateBytes.length, ...dateBytes, 0x28, 0x00];
     if (airlineCode && /^[A-Z0-9]{2}$/i.test(airlineCode)) {
       const alBytes = enc(airlineCode.toUpperCase());
       body.push(0x32, alBytes.length, ...alBytes);
@@ -259,9 +245,9 @@
     const bytes = [
       ...encodeTfsLeg(depDate, fromCode, toCode, airlineCode),
       ...encodeTfsLeg(retDate, toCode, fromCode, airlineCode),
-      0x42, 0x01, 0x01, // 1 adult
-      0x48, 0x01,       // Economy
-      0x98, 0x01, 0x01, // Round-trip
+      0x42, 0x01, 0x01,
+      0x48, 0x01,
+      0x98, 0x01, 0x01,
     ];
     let binary = "";
     for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
@@ -270,8 +256,9 @@
   }
 
   function googleFlightsUrl(route, airlineCode = "SQ", customDep = "", customRet = "") {
-    const pair = customDep && customRet ? { dep: customDep, ret: customRet } : getBookingDates(route);
-    return buildDirectFlightsUrl("SIN", route.code, pair.dep, pair.ret, airlineCode);
+    const dep = customDep || route.sampleDepartDate || "2027-03-10";
+    const ret = customRet || route.sampleReturnDate || "2027-03-24";
+    return buildDirectFlightsUrl("SIN", route.code, dep, ret, airlineCode);
   }
 
   function siaUrl() {
@@ -299,53 +286,67 @@
     </svg>`;
   }
 
+  function renderTopPicks(allComputed) {
+    const byWorth = [...allComputed].sort((a, b) => b.worthScore - a.worthScore);
+    const bestOverall = byWorth[0];
+    const bestChina = byWorth.find((r) => r.region === "China");
+    const bestVietnam = byWorth.find((r) => r.region === "Vietnam");
+
+    const picks = [
+      { badge: "★ #1 Most Worth Overall", cls: "pick-overall", r: bestOverall, why: bestOverall?.verdict },
+      { badge: "🇨🇳 Best China Pick (7–27 Mar)", cls: "", r: bestChina, why: bestChina?.verdict },
+      { badge: "🇻🇳 Best Vietnam Pick (Mar–Apr)", cls: "", r: bestVietnam, why: bestVietnam?.verdict },
+    ].filter((p) => p.r);
+
+    els.picksGrid.innerHTML = picks
+      .map(({ badge, cls, r, why }) => {
+        const dates = `${fmtShortDate(r.sampleDepartDate)} – ${fmtShortDate(r.sampleReturnDate)} (${r.flightDays}d)`;
+        return `<article class="pick-card ${cls}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span class="pick-badge">${badge}</span>
+            <span class="mini-tag mini-best">Score ${r.worthScore}/100</span>
+          </div>
+          <div class="pick-title">${escapeHtml(r.city)} <span class="route-code">${r.code}</span></div>
+          <div class="pick-flight-line">${escapeHtml(r.flightNumDisplay)} · ${escapeHtml(r.sqTiming)} (${r.durationLabel})</div>
+          <div class="pick-flight-line" style="color:#9ab0ce;">Dates: ${dates}</div>
+          <div class="pick-prices">
+            <div><div class="lbl">Adult Full</div><div class="val">${fmtSGD(r.listedFare)}</div></div>
+            <div><div class="lbl">Student RT</div><div class="val gold">${fmtSGD(r.studentFare)}</div></div>
+            <div><div class="lbl">All-In (${state.tripDays}d)</div><div class="val">${fmtSGD(r.allInTotal)}</div></div>
+          </div>
+          <div class="pick-reason">${escapeHtml(why)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:4px;">
+            <span class="pick-ts">Checked ${fmtTimestamp(r.checkedTs)}</span>
+            <a class="btn btn-primary btn-sm" href="${googleFlightsUrl(r)}" target="_blank" rel="noopener">Open Flight ↗</a>
+          </div>
+        </article>`;
+      })
+      .join("");
+  }
+
   function recalculateAndRender() {
     if (!state.faresData) return;
 
     const allComputed = computeWorthScores(state.faresData.routes.map(computeRouteMetrics));
     state.computed = allComputed;
 
-    // Update KPI cards from ALL routes (so user sees global winner even when filtering)
-    const byWorth = [...allComputed].sort((a, b) => b.worthScore - a.worthScore);
-    const byFlight = [...allComputed].sort((a, b) => a.studentFare - b.studentFare);
-    const byAllIn = [...allComputed].sort((a, b) => a.allInTotal - b.allInTotal);
-    const byDrop = [...allComputed].sort((a, b) => b.dropVsDec20 - a.dropVsDec20);
+    els.settingsSummary.textContent = `${state.discountPct}% ${state.discountMode} · Split ${state.roomSplit} pax · ${state.tripDays}d`;
+    renderTopPicks(allComputed);
 
-    if (byWorth[0]) {
-      els.kpiTopWorth.textContent = `${byWorth[0].city} (${byWorth[0].code})`;
-      els.kpiTopWorthMeta.textContent = `Score ${byWorth[0].worthScore}/100 · ${fmtSGD(byWorth[0].studentFare)} flight · ${fmtSGD(byWorth[0].allInTotal)} all-in`;
-    }
-    if (byFlight[0]) {
-      els.kpiCheapestFlight.textContent = `${fmtSGD(byFlight[0].studentFare)}`;
-      els.kpiCheapestFlightMeta.textContent = `${byFlight[0].city} (${byFlight[0].code}) · listed ${fmtSGD(byFlight[0].listedFare)}`;
-    }
-    if (byAllIn[0]) {
-      els.kpiCheapestTrip.textContent = `${fmtSGD(byAllIn[0].allInTotal)}`;
-      els.kpiCheapestTripMeta.textContent = `${byAllIn[0].city} (${byAllIn[0].code}) · ${fmtSGD(byAllIn[0].costPerDay)}/day`;
-    }
-    if (byDrop[0]) {
-      const sign = byDrop[0].dropVsDec20 >= 0 ? "↓" : "↑";
-      els.kpiBiggestDrop.textContent = `${sign} ${fmtSGD(Math.abs(byDrop[0].dropVsDec20))}`;
-      els.kpiBiggestDropMeta.textContent = `${byDrop[0].city} (${byDrop[0].code}) vs Dec 20`;
-    }
-
-    // Apply filters
     let filtered = allComputed.filter((r) => {
       if (state.region !== "ALL" && r.region !== state.region) return false;
-      if (state.strictWindow && !r.inWindow) return false;
       if (state.search) {
-        const hay = `${r.city} ${r.code} ${r.country} ${r.flightNumbers.join(" ")} ${r.sideTrips.join(" ")} ${r.neighborhoods}`.toLowerCase();
+        const hay = `${r.city} ${r.code} ${r.country} ${r.flightNumDisplay} ${r.flightNumbers.join(" ")} ${r.sideTrips.join(" ")} ${r.neighborhoods}`.toLowerCase();
         if (!hay.includes(state.search)) return false;
       }
       return true;
     });
 
-    // Apply sort
     const sorters = {
       worth: (a, b) => b.worthScore - a.worthScore,
       studentFare: (a, b) => a.studentFare - b.studentFare,
+      listedFare: (a, b) => a.listedFare - b.listedFare,
       allIn: (a, b) => a.allInTotal - b.allInTotal,
-      upfront: (a, b) => a.upfrontTotal - b.upfrontTotal,
       drop: (a, b) => b.dropVsDec20 - a.dropVsDec20,
       duration: (a, b) => a.durationHours - b.durationHours,
     };
@@ -354,9 +355,7 @@
     els.visibleCount.textContent = String(filtered.length);
     els.chartSubtitle.textContent = `${state.tripDays} days · ${
       state.roomSplit === 1 ? "Solo room" : `Split ${state.roomSplit} ways`
-    } · ${state.excludeEsim ? "Excl. eSIM" : "Incl. eSIM"} · ${state.discountPct}% student${
-      state.discountMode === "base" ? " (base)" : " (total)"
-    }`;
+    } · ${state.excludeEsim ? "Excl. eSIM" : "Incl. eSIM"} · ${state.discountPct}% student (${state.discountMode})`;
 
     renderBreakdownChart(filtered);
     renderRouteCards(filtered);
@@ -400,32 +399,31 @@
   }
 
   function buildAirlineCompareHtml(r) {
-    const rawAirlines = Array.isArray(r.airlines) && r.airlines.length ? r.airlines : [
-      {
-        airline: "Singapore Airlines",
-        code: "SQ",
-        isSQ: true,
-        isLCC: false,
-        priceSGD: r.listedFare,
-        departTime: "",
-        arrivalTime: "",
-        durationLabel: r.durationLabel,
-        departDate: r.sampleDepartDate,
-        returnDate: r.sampleReturnDate,
-      },
-    ];
+    const rawAirlines =
+      Array.isArray(r.airlines) && r.airlines.length
+        ? r.airlines
+        : [
+            {
+              airline: "Singapore Airlines",
+              code: "SQ",
+              flightNumber: r.sqFlightNumber || r.flightNumbers?.[0] || "SQ",
+              isSQ: true,
+              isLCC: false,
+              priceSGD: r.listedFare,
+              departTime: r.sqDepartTime || "",
+              arrivalTime: r.sqArrivalTime || "",
+              durationLabel: r.durationLabel,
+              departDate: r.sampleDepartDate,
+              returnDate: r.sampleReturnDate,
+              checkedAt: r.checkedTs,
+            },
+          ];
 
     const normalized = rawAirlines
       .map((a) => {
         const displayPrice = a.isSQ ? r.studentFare : a.priceSGD;
         const diffVsSQStudent = displayPrice - r.studentFare;
-        const diffVsSQListed = a.priceSGD - r.listedFare;
-        return {
-          ...a,
-          displayPrice,
-          diffVsSQStudent,
-          diffVsSQListed,
-        };
+        return { ...a, displayPrice, diffVsSQStudent };
       })
       .sort((a, b) => a.displayPrice - b.displayPrice);
 
@@ -439,13 +437,13 @@
       const diffClass = diff < 0 ? "diff-cheaper" : diff > 0 ? "diff-pricier" : "diff-even";
       const diffText =
         diff < 0
-          ? `${fmtSGD(Math.abs(diff))} cheaper than SQ`
+          ? `${fmtSGD(Math.abs(diff))} cheaper`
           : diff > 0
-          ? `+${fmtSGD(diff)} vs SQ Student`
-          : "Same as SQ Student";
+          ? `+${fmtSGD(diff)} pricier`
+          : "Even vs SQ";
       stripHtml = `<div class="alt-strip" data-toggle-expand="${r.code}" role="button" tabindex="0" aria-expanded="${isExpanded}">
         <div class="alt-strip-left">
-          <span class="alt-strip-label">Cheapest Alt Airline (${others.length} other${others.length === 1 ? "" : "s"})</span>
+          <span class="alt-strip-label">Compare Airlines (${others.length} alt${others.length === 1 ? "" : "s"})</span>
           <span class="alt-strip-name">${escapeHtml(cheapestOther.airline)} · ${fmtSGD(cheapestOther.priceSGD)}${cheapestOther.isLCC ? ' <span class="mini-tag mini-lcc">LCC</span>' : ""}</span>
         </div>
         <div class="alt-strip-right">
@@ -456,7 +454,7 @@
     } else {
       stripHtml = `<div class="alt-strip" data-toggle-expand="${r.code}" role="button" tabindex="0" aria-expanded="${isExpanded}">
         <div class="alt-strip-left">
-          <span class="alt-strip-label">Airline Comparison</span>
+          <span class="alt-strip-label">Compare Airlines</span>
           <span class="alt-strip-name">Only SQ non-stop found (${fmtSGD(r.studentFare)} Student)</span>
         </div>
         <div class="alt-strip-right">
@@ -480,9 +478,10 @@
           : "Even";
         const diffCls = a.isSQ ? "diff-even" : diff < 0 ? "diff-cheaper" : diff > 0 ? "diff-pricier" : "diff-even";
         const isCheapest = a.displayPrice === cheapestPrice;
-        const timeStr = a.departTime && a.arrivalTime ? `${a.departTime}–${a.arrivalTime}` : "";
-        const metaParts = [a.durationLabel, timeStr, a.departDate ? `${a.departDate} → ${a.returnDate}` : ""].filter(Boolean);
-
+        const fn = a.flightNumber || a.code || "";
+        const timeStr = a.departTime && a.arrivalTime ? `${a.departTime}→${a.arrivalTime}` : "";
+        const dateStr = a.departDate ? `${fmtShortDate(a.departDate)} – ${fmtShortDate(a.returnDate)}` : "";
+        const tsStr = a.checkedAt ? `Checked ${fmtTimestamp(a.checkedAt)}` : "";
         const alCode = a.isSQ ? "SQ" : (a.code || "").replace(/[^A-Z0-9]/gi, "").slice(0, 2).toUpperCase();
         const alUrl = googleFlightsUrl(r, alCode, a.departDate, a.returnDate);
 
@@ -490,14 +489,16 @@
           <div>
             <div class="airline-name">
               ${escapeHtml(a.airline)}
-              ${a.isSQ ? '<span class="mini-tag mini-sq">SQ Student</span>' : ""}
+              ${a.isSQ ? '<span class="mini-tag mini-sq">SQ</span>' : ""}
               ${a.isLCC ? '<span class="mini-tag mini-lcc">LCC · Bag extra</span>' : ""}
-              ${isCheapest && !a.isSQ ? '<span class="mini-tag mini-best">Lowest</span>' : ""}
-              ${isCheapest && a.isSQ ? '<span class="mini-tag mini-best">Lowest w/ Disc.</span>' : ""}
+              ${isCheapest ? '<span class="mini-tag mini-best">Lowest</span>' : ""}
             </div>
-            <div class="airline-sub">${escapeHtml(metaParts.join(" · "))}${a.isSQ ? ` · Listed ${fmtSGD(a.priceSGD)} · 40 kg` : ""} · <a href="${alUrl}" target="_blank" rel="noopener">Open Flights ↗</a></div>
+            <div class="airline-sub">${escapeHtml([fn, timeStr, a.durationLabel].filter(Boolean).join(" · "))}</div>
+            <div class="airline-sub">${escapeHtml(dateStr)}${tsStr ? ` · ${escapeHtml(tsStr)}` : ""} · <a href="${alUrl}" target="_blank" rel="noopener">Open Flights ↗</a></div>
           </div>
-          <div class="airline-price">${fmtSGD(a.displayPrice)}</div>
+          <div class="airline-price">
+            ${a.isSQ ? `<div>${fmtSGD(r.studentFare)}</div><div class="airline-sub">Full: ${fmtSGD(a.priceSGD)}</div>` : fmtSGD(a.priceSGD)}
+          </div>
           <div class="airline-diff ${diffCls}">${diffStr}</div>
         </div>`;
       })
@@ -506,8 +507,8 @@
     return `${stripHtml}
       <div class="airline-panel">
         <div class="airline-panel-header">
-          <span>Airline (Non-Stop RT)</span>
-          <span>Price &middot; vs SQ Student</span>
+          <span>Airline · Flight No · Timing · Timestamp</span>
+          <span>Price · vs SQ Student</span>
         </div>
         ${rowsHtml}
       </div>`;
@@ -515,7 +516,7 @@
 
   function renderRouteCards(items) {
     if (!items.length) {
-      els.routesGrid.innerHTML = `<div class="card"><p class="hint-text">No routes match your filters. Try turning off "Only flights inside date window" or clearing the search box.</p></div>`;
+      els.routesGrid.innerHTML = `<div class="card"><p class="hint-text">No routes match your search.</p></div>`;
       return;
     }
 
@@ -531,7 +532,7 @@
             : `<span class="tag">Flat vs Dec 20</span>`;
         const promoTag = r.isPromoLikely
           ? `<span class="tag tag-promo">${
-              state.applyToPromo ? "Promo (disc. forced)" : "Promo bucket (no 10%)"
+              state.applyToPromo ? "Promo (disc. forced)" : "Promo (no 10%)"
             }</span>`
           : "";
         const trendColor = r.dropVsDec20 >= 0 ? "#34d399" : "#fb7185";
@@ -543,7 +544,7 @@
               <div class="rank-num">#${idx + 1}</div>
               <div>
                 <div class="route-title">${escapeHtml(r.city)}<span class="route-code">${r.code}</span></div>
-                <div class="route-sub">${r.flightNumbers.join(" / ")} · ${r.durationLabel} non-stop</div>
+                <div class="route-sub">${escapeHtml(r.windowLabel)} · Non-stop SQ</div>
               </div>
             </div>
             <div class="worth-badge">
@@ -559,16 +560,29 @@
             ${promoTag}
           </div>
 
-          <div class="price-grid">
+          <!-- Flight number, exact dates, timing & timestamp -->
+          <div class="flight-detail-box">
+            <div class="fd-row">
+              <span class="fd-main">${escapeHtml(r.flightNumDisplay)} · ${r.durationLabel}</span>
+              <span class="fd-time">${escapeHtml(r.sqTiming)}</span>
+            </div>
+            <div class="fd-row">
+              <span class="fd-ts">📅 ${fmtShortDate(r.sampleDepartDate)} – ${fmtShortDate(r.sampleReturnDate)} (${r.flightDays}d)</span>
+              <span class="fd-ts">🕒 ${fmtTimestamp(r.checkedTs)}</span>
+            </div>
+          </div>
+
+          <!-- 2 CLEAR SETS: Adult Full Price vs Student Price (+ All-In) -->
+          <div class="price-grid-dual">
             <div class="price-cell">
+              <div class="p-label">Adult Full RT</div>
+              <div class="p-value">${fmtSGD(r.listedFare)}</div>
+              <div class="p-sub">Standard listed</div>
+            </div>
+            <div class="price-cell student-cell">
               <div class="p-label">Student RT</div>
               <div class="p-value gold">${fmtSGD(r.studentFare)}</div>
-              <div class="p-sub">${r.discountApplied ? `Save ${fmtSGD(r.studentSaving)} off ${fmtSGD(r.listedFare)}` : `Listed ${fmtSGD(r.listedFare)}`}</div>
-            </div>
-            <div class="price-cell">
-              <div class="p-label">Upfront</div>
-              <div class="p-value">${fmtSGD(r.upfrontTotal)}</div>
-              <div class="p-sub">Flight+Hotel+Rail</div>
+              <div class="p-sub">${r.discountApplied ? `Save ${fmtSGD(r.studentSaving)} · 40kg` : `Promo · 40kg`}</div>
             </div>
             <div class="price-cell">
               <div class="p-label">All-In (${state.tripDays}d)</div>
@@ -585,11 +599,6 @@
           </div>
 
           <div class="verdict-text">${escapeHtml(r.verdict)}</div>
-
-          <div class="route-meta">
-            <div><strong>Weather (Mar):</strong> ${escapeHtml(r.weatherMarch)}</div>
-            <div><strong>Side trips:</strong> ${escapeHtml(r.sideTrips.slice(0, 2).join(" · "))}</div>
-          </div>
 
           <div class="route-actions">
             <div class="action-links">
@@ -627,17 +636,17 @@
     }
     const rows = [
       ["Worth Score", (r) => `<strong>${r.worthScore} / 100</strong>`],
-      ["Public Listed RT", (r) => fmtSGD(r.listedFare)],
-      ["Est. Student RT", (r) => `<strong>${fmtSGD(r.studentFare)}</strong>${r.discountApplied ? ` (-${fmtSGD(r.studentSaving)})` : " (promo)"}`],
-      ["vs Dec 20 Check", (r) => (r.dropVsDec20 >= 0 ? `↓ ${fmtSGD(r.dropVsDec20)}` : `↑ ${fmtSGD(Math.abs(r.dropVsDec20))}`)],
+      ["Window", (r) => escapeHtml(r.windowLabel)],
+      ["Specific Dates", (r) => `${fmtShortDate(r.sampleDepartDate)} – ${fmtShortDate(r.sampleReturnDate)} (${r.flightDays}d)`],
+      ["Flight No. & Timing", (r) => `${escapeHtml(r.flightNumDisplay)} · ${escapeHtml(r.sqTiming)} (${r.durationLabel})`],
+      ["Adult Full RT", (r) => `<strong>${fmtSGD(r.listedFare)}</strong>`],
+      ["Student RT", (r) => `<strong>${fmtSGD(r.studentFare)}</strong>${r.discountApplied ? ` (-${fmtSGD(r.studentSaving)})` : " (promo)"}`],
+      ["Checked Timestamp", (r) => fmtTimestamp(r.checkedTs)],
       [`Hotels (${state.tripDays - 1}n, ÷${state.roomSplit})`, (r) => `${fmtSGD(r.hotelTotal)} <small>(${r.hotelRangeLabel}/rm)</small>`],
       ["Rail / Side Trips", (r) => fmtSGD(r.railTotal)],
-      ["Food + Attractions + Local", (r) => fmtSGD(r.groundTotal)],
       ["Upfront (Flight+Hotel+Rail)", (r) => `<strong>${fmtSGD(r.upfrontTotal)}</strong>`],
       [`All-In Total (${state.tripDays} days)`, (r) => `<strong>${fmtSGD(r.allInTotal)}</strong> (${fmtSGD(r.costPerDay)}/day)`],
-      ["Flight Duration", (r) => `${r.durationLabel} (${r.flightNumbers[0]})`],
       ["March Weather", (r) => escapeHtml(r.weatherMarch)],
-      ["Key Side Trips", (r) => escapeHtml(r.sideTrips.join(", "))],
       ["Best Area", (r) => escapeHtml(r.neighborhoods)],
     ];
 
@@ -665,26 +674,25 @@
     if (!r) return;
     els.detailModalTitle.textContent = `${r.city} (${r.code}) — ${state.tripDays}-Day Breakdown`;
     els.detailModalBody.innerHTML = `
-      <p class="card-desc">${escapeHtml(r.airportName)} · ${escapeHtml(r.sampleTimes)}</p>
+      <p class="card-desc">${escapeHtml(r.airportName)} · ${escapeHtml(r.flightNumDisplay)} (${escapeHtml(r.sqTiming)}, ${r.durationLabel})</p>
+      <p class="card-desc">📅 ${fmtShortDate(r.sampleDepartDate)} – ${fmtShortDate(r.sampleReturnDate)} · 🕒 Checked ${fmtTimestamp(r.checkedTs)}</p>
       <div class="detail-grid">
-        <div class="detail-box"><div class="k">Student Flight RT</div><div class="v">${fmtSGD(r.studentFare)}</div></div>
-        <div class="detail-box"><div class="k">Hotels (${r.nights}n, ${state.roomSplit === 1 ? "Solo" : `÷${state.roomSplit}`})</div><div class="v">${fmtSGD(r.hotelTotal)}</div></div>
+        <div class="detail-box"><div class="k">Adult Full RT</div><div class="v">${fmtSGD(r.listedFare)}</div></div>
+        <div class="detail-box"><div class="k">Student RT (40 kg)</div><div class="v" style="color:var(--sq-gold);">${fmtSGD(r.studentFare)}</div></div>
+        <div class="detail-box"><div class="k">Hotels (${r.nights}n, ÷${state.roomSplit})</div><div class="v">${fmtSGD(r.hotelTotal)}</div></div>
         <div class="detail-box"><div class="k">Rail / Side Trips</div><div class="v">${fmtSGD(r.railTotal)}</div></div>
         <div class="detail-box"><div class="k">Food &amp; Drinks</div><div class="v">${fmtSGD(r.foodTotal)}</div></div>
         <div class="detail-box"><div class="k">Attractions</div><div class="v">${fmtSGD(r.attractionsTotal)}</div></div>
         <div class="detail-box"><div class="k">Metro / Didi / Grab</div><div class="v">${fmtSGD(r.transportTotal)}</div></div>
-        <div class="detail-box"><div class="k">Insurance &amp; Fees</div><div class="v">${fmtSGD(r.insuranceFees)}</div></div>
-        <div class="detail-box"><div class="k">Shopping Buffer</div><div class="v">${fmtSGD(r.shoppingTotal)}</div></div>
+        <div class="detail-box"><div class="k">Insurance &amp; Shopping</div><div class="v">${fmtSGD(r.insuranceFees + r.shoppingTotal)}</div></div>
       </div>
       <div class="memory-note">
         <strong>All-In Total:</strong> ${fmtSGD(r.allInTotal)} (${fmtSGD(r.costPerDay)}/day) ·
         <strong>Upfront Booking:</strong> ${fmtSGD(r.upfrontTotal)} ·
         <strong>eSIM:</strong> ${state.excludeEsim ? "Excluded (per PDF)" : fmtSGD(r.esimTotal)}
       </div>
-      <p class="card-desc"><strong>KrisFlyer Student Perks:</strong> 40 kg checked baggage + 1 complimentary first date change (fare difference applies).</p>
-      <p class="card-desc" style="margin-top:6px;"><strong>Note:</strong> ${escapeHtml(r.bestWindowNote)}</p>
       <div class="form-actions" style="margin-top:14px;">
-        <a class="btn btn-secondary" href="${googleFlightsUrl(r)}" target="_blank" rel="noopener">Check Google Flights ↗</a>
+        <a class="btn btn-secondary" href="${googleFlightsUrl(r)}" target="_blank" rel="noopener">Open Google Flights ↗</a>
         <a class="btn btn-primary" href="${siaUrl()}" target="_blank" rel="noopener">Book on SIA Student Portal ↗</a>
       </div>
     `;
@@ -699,7 +707,7 @@
     );
 
     if (snapshots.length >= 2) {
-      const palette = ["#f0b323", "#38bdf8", "#34d399", "#a78bfa", "#fb7185", "#fbbf24", "#60a5fa", "#4ade80", "#f472b6", "#2dd4bf", "#c084fc"];
+      const palette = ["#f0b323", "#38bdf8", "#34d399", "#a78bfa", "#fb7185", "#fbbf24"];
       const w = 780;
       const h = 250;
       const padL = 52;
@@ -708,9 +716,11 @@
       const padB = 34;
 
       const allPrices = [];
-      routes.forEach((r) => snapshots.forEach((s) => {
-        if (typeof s.fares?.[r.code] === "number") allPrices.push(s.fares[r.code]);
-      }));
+      routes.forEach((r) =>
+        snapshots.forEach((s) => {
+          if (typeof s.fares?.[r.code] === "number") allPrices.push(s.fares[r.code]);
+        })
+      );
       const minP = Math.floor((Math.min(...allPrices) - 30) / 50) * 50;
       const maxP = Math.ceil((Math.max(...allPrices) + 30) / 50) * 50;
 
@@ -742,9 +752,11 @@
 
       const legend = routes
         .slice(0, 6)
-        .map((r, ri) => `<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:0.76rem;color:#cbd5e1;">
+        .map(
+          (r, ri) => `<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:0.76rem;color:#cbd5e1;">
           <i style="width:10px;height:3px;background:${palette[ri % palette.length]};display:inline-block;"></i>${r.code} (${r.city})
-        </span>`)
+        </span>`
+        )
         .join("");
 
       els.historyChartWrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:260px;">
@@ -860,7 +872,6 @@
   }
 
   function wireEvents() {
-    // Tabs
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => {
@@ -874,14 +885,6 @@
       });
     });
 
-    els.dateFrom.addEventListener("change", () => {
-      state.dateFrom = els.dateFrom.value;
-      recalculateAndRender();
-    });
-    els.dateTo.addEventListener("change", () => {
-      state.dateTo = els.dateTo.value;
-      recalculateAndRender();
-    });
     els.tripDays.addEventListener("input", () => {
       state.tripDays = Number(els.tripDays.value);
       els.tripDaysLabel.textContent = `${state.tripDays} days (${state.tripDays - 1} nights)`;
@@ -902,10 +905,6 @@
     });
     els.excludeEsim.addEventListener("change", () => {
       state.excludeEsim = els.excludeEsim.checked;
-      recalculateAndRender();
-    });
-    els.strictWindow.addEventListener("change", () => {
-      state.strictWindow = els.strictWindow.checked;
       recalculateAndRender();
     });
     els.searchInput.addEventListener("input", () => {
@@ -936,16 +935,12 @@
       recalculateAndRender();
     });
 
-    // Delegated card actions
     els.routesGrid.addEventListener("click", (e) => {
       const expand = e.target.closest("[data-toggle-expand]");
       if (expand) {
         const code = expand.dataset.toggleExpand;
-        if (state.expandedRoutes.has(code)) {
-          state.expandedRoutes.delete(code);
-        } else {
-          state.expandedRoutes.add(code);
-        }
+        if (state.expandedRoutes.has(code)) state.expandedRoutes.delete(code);
+        else state.expandedRoutes.add(code);
         recalculateAndRender();
         return;
       }
@@ -958,11 +953,8 @@
       if (!expand) return;
       e.preventDefault();
       const code = expand.dataset.toggleExpand;
-      if (state.expandedRoutes.has(code)) {
-        state.expandedRoutes.delete(code);
-      } else {
-        state.expandedRoutes.add(code);
-      }
+      if (state.expandedRoutes.has(code)) state.expandedRoutes.delete(code);
+      else state.expandedRoutes.add(code);
       recalculateAndRender();
     });
     els.routesGrid.addEventListener("change", (e) => {
@@ -988,7 +980,6 @@
     });
     els.openCompareModalBtn.addEventListener("click", openCompareModal);
 
-    // Modals close
     document.querySelectorAll("[data-close]").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.getElementById(btn.dataset.close).classList.add("hidden");
@@ -1000,7 +991,6 @@
       });
     });
 
-    // Refresh button
     els.refreshBtn.addEventListener("click", async () => {
       els.refreshBtn.disabled = true;
       els.refreshBtn.textContent = "Updating...";
@@ -1015,17 +1005,13 @@
           json.ok ? "success" : "error"
         );
       } catch (_err) {
-        showBanner(
-          "Static preview mode: run `py scripts\\serve.py` for one-click live refresh, or use Daily Automation.",
-          "info"
-        );
+        showBanner("Cloud mode: fares auto-update daily at 08:00 SGT via GitHub Actions.", "info");
       } finally {
         els.refreshBtn.disabled = false;
         els.refreshBtn.innerHTML = `<span class="btn-icon">&#x21bb;</span> Update Fares`;
       }
     });
 
-    // Manual Quote Logger
     els.openLogModalBtn.addEventListener("click", () => {
       els.logModal.classList.remove("hidden");
     });
@@ -1048,17 +1034,17 @@
         await loadAllData();
         showBanner(`Saved live quote: ${code} = SGD ${price}`, "success");
       } catch (_err) {
-        // Fallback: update in memory for current session
         const route = state.faresData?.routes?.find((r) => r.code === code);
         if (route) {
           route.publicFareSGD = price;
+          route.checkedAt = new Date().toISOString();
           route.source = "manual_live";
           route.sourceLabel = "Session Override";
           if (note) route.bestWindowNote = note;
           recalculateAndRender();
         }
         els.logModal.classList.add("hidden");
-        showBanner(`Updated ${code} = SGD ${price} for this session. Run \`py scripts\\serve.py\` to persist to disk.`, "info");
+        showBanner(`Updated ${code} = SGD ${price} for this session.`, "info");
       }
     });
   }
@@ -1066,6 +1052,6 @@
   wireEvents();
   loadAllData().catch((err) => {
     console.error(err);
-    showBanner("Could not load JSON data. Serve via `py scripts\\serve.py` or a local HTTP server.", "error");
+    showBanner("Could not load JSON data.", "error");
   });
 })();
