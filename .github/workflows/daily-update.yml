@@ -1,0 +1,40 @@
+name: Daily SQ Student Fare Update
+
+on:
+  schedule:
+    # Runs every day at 00:00 UTC (08:00 SGT)
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-fares:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install live Google Flights fetcher
+        run: |
+          pip install --quiet --upgrade "protobuf>=6.31.0" fast-flights selectolax primp || true
+
+      - name: Run daily SQ non-stop fare updater
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: |
+          python scripts/update_fares.py
+
+      - name: Commit updated fares if changed
+        run: |
+          git config user.name "sia-tracker-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/fares.json data/history.json
+          git diff --cached --quiet || git commit -m "chore: daily SQ fare update ($(date -u +%Y-%m-%d))"
+          git push
