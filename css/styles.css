@@ -1506,3 +1506,15 @@ input[type="range"] {
   padding: 2px 7px;
   border-radius: 999px;
 }
+
+/* 5-min auto-refresh toggle button */
+.auto-toggle {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  padding: 8px 12px;
+}
+.auto-toggle.active {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--accent-green);
+}

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Live Flight Tracker — China, Vietnam &amp; Thailand (26 Routes)</title>
-  <link rel="stylesheet" href="css/styles.css?v=7" />
+  <link rel="stylesheet" href="css/styles.css?v=8" />
 </head>
 <body>
   <div class="app-shell">
@@ -23,6 +23,9 @@
           <span class="dot"></span>
           <span id="lastUpdatedText">Loading...</span>
         </div>
+        <button class="btn btn-secondary auto-toggle active" id="autoRefreshToggle" type="button" title="Toggle 5-minute automatic refresh">
+          Auto: <span id="autoCountdown">05:00</span>
+        </button>
         <button class="btn btn-secondary" id="openLogModalBtn" type="button">+ Add Quote</button>
         <button class="btn btn-primary" id="refreshBtn" type="button">
           <span class="btn-icon">&#x21bb;</span> Refresh Prices
@@ -277,6 +280,6 @@ Vietnam: Mar – Apr 2027 (min 10 days)</pre>
     </div>
   </div>
 
-  <script src="js/app.js?v=7"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 </html>

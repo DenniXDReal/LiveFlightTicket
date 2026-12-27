@@ -23,6 +23,8 @@
     lastUpdatedText: document.getElementById("lastUpdatedText"),
     statusBanner: document.getElementById("statusBanner"),
     refreshBtn: document.getElementById("refreshBtn"),
+    autoRefreshToggle: document.getElementById("autoRefreshToggle"),
+    autoCountdown: document.getElementById("autoCountdown"),
     picksGrid: document.getElementById("picksGrid"),
     settingsSummary: document.getElementById("settingsSummary"),
     tripDays: document.getElementById("tripDays"),
@@ -799,21 +801,79 @@
       bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.add("hidden"); });
     });
 
-    els.refreshBtn.addEventListener("click", async () => {
+    els.refreshBtn.addEventListener("click", () => runRefresh(false));
+
+    // 5-minute automatic refresh timer with live countdown
+    const AUTO_INTERVAL_SEC = 5 * 60;
+    let autoEnabled = true;
+    let secondsLeft = AUTO_INTERVAL_SEC;
+
+    function fmtCountdown(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    async function runRefresh(isAuto) {
+      if (els.refreshBtn.disabled) return;
       els.refreshBtn.disabled = true;
-      els.refreshBtn.textContent = "Refreshing...";
+      els.refreshBtn.textContent = isAuto ? "Auto-scanning..." : "Refreshing...";
+      let didLiveScan = false;
       try {
         const res = await fetch("/api/refresh", { method: "POST" });
-        const json = await res.json();
-        await loadAllData();
-        showBanner(json.ok ? "Prices updated!" : "Refresh failed: " + (json.stderr || json.stdout), json.ok ? "success" : "error");
+        if (res.ok) {
+          const json = await res.json();
+          didLiveScan = Boolean(json.ok);
+          await loadAllData();
+          showBanner(
+            json.ok
+              ? (isAuto ? "Auto-scan complete! " : "Live prices updated! ") + (state.faresData?.notes || "")
+              : "Refresh failed: " + (json.stderr || json.stdout),
+            json.ok ? "success" : "error"
+          );
+        } else {
+          await loadAllData();
+          if (!isAuto) showBanner("Reloaded latest saved prices from GitHub.", "info");
+        }
       } catch (_err) {
-        showBanner("Prices update automatically every morning at 8:00 AM SGT.", "info");
+        // Static hosting (GitHub Pages): reload latest fares.json with cache busting
+        await loadAllData();
+        if (!isAuto) {
+          showBanner("Reloaded latest published prices. Cloud auto-updates run via GitHub Actions.", "info");
+        }
       } finally {
+        secondsLeft = AUTO_INTERVAL_SEC;
+        if (els.autoCountdown) els.autoCountdown.textContent = fmtCountdown(secondsLeft);
         els.refreshBtn.disabled = false;
         els.refreshBtn.innerHTML = `<span class="btn-icon">&#x21bb;</span> Refresh Prices`;
       }
-    });
+      return didLiveScan;
+    }
+
+    if (els.autoRefreshToggle) {
+      els.autoRefreshToggle.addEventListener("click", () => {
+        autoEnabled = !autoEnabled;
+        els.autoRefreshToggle.classList.toggle("active", autoEnabled);
+        if (autoEnabled) {
+          secondsLeft = AUTO_INTERVAL_SEC;
+          els.autoCountdown.textContent = fmtCountdown(secondsLeft);
+          showBanner("Auto-refresh enabled (every 5 minutes).", "success");
+        } else {
+          els.autoCountdown.textContent = "OFF";
+          showBanner("Auto-refresh paused.", "info");
+        }
+      });
+    }
+
+    setInterval(() => {
+      if (!autoEnabled || els.refreshBtn.disabled) return;
+      secondsLeft -= 1;
+      if (secondsLeft <= 0) {
+        runRefresh(true);
+      } else if (els.autoCountdown) {
+        els.autoCountdown.textContent = fmtCountdown(secondsLeft);
+      }
+    }, 1000);
 
     els.openLogModalBtn.addEventListener("click", () => els.logModal.classList.remove("hidden"));
     els.logFareForm.addEventListener("submit", async (e) => {
