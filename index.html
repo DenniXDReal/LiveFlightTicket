@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Live Flight Tracker — China, Vietnam &amp; Thailand (26 Routes)</title>
-  <link rel="stylesheet" href="css/styles.css?v=11" />
+  <link rel="stylesheet" href="css/styles.css?v=12" />
 </head>
 <body>
   <div class="app-shell">
@@ -248,6 +248,20 @@ Vietnam: Mar – Apr 2027 (min 10 days)</pre>
     </div>
   </div>
 
+  <!-- Route Airlines Popup Modal (v12) -->
+  <div id="airlinesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="airlinesModalTitle">
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="airlinesModalTitle">Compare Airlines</h2>
+          <p id="airlinesModalSub" class="card-desc" style="margin-top:2px;"></p>
+        </div>
+        <button type="button" class="icon-close" data-close="airlinesModal" aria-label="Close">&times;</button>
+      </div>
+      <div id="airlinesModalBody"></div>
+    </div>
+  </div>
+
   <!-- Route Detail Modal -->
   <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
     <div class="modal-box">
@@ -288,6 +302,6 @@ Vietnam: Mar – Apr 2027 (min 10 days)</pre>
     </div>
   </div>
 
-  <script src="js/app.js?v=11"></script>
+  <script src="js/app.js?v=12"></script>
 </body>
 </html>

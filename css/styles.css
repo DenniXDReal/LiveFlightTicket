@@ -1535,3 +1535,35 @@ input[type="range"] {
   color: #081220;
   font-weight: 750;
 }
+
+/* Airlines popup modal rows (v12) */
+.airline-modal-row {
+  display: grid;
+  grid-template-columns: 1.7fr 0.7fr 0.7fr;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+.airline-modal-row.is-sq {
+  background: linear-gradient(90deg, rgba(240, 179, 35, 0.14), rgba(18, 52, 93, 0.55));
+  border-color: var(--border-strong);
+}
+.airline-modal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+@media (max-width: 640px) {
+  .airline-modal-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .airline-modal-row .airline-price,
+  .airline-modal-row .airline-diff {
+    text-align: left;
+  }
+}

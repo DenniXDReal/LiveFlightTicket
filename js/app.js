@@ -60,6 +60,10 @@
     detailModal: document.getElementById("detailModal"),
     detailModalTitle: document.getElementById("detailModalTitle"),
     detailModalBody: document.getElementById("detailModalBody"),
+    airlinesModal: document.getElementById("airlinesModal"),
+    airlinesModalTitle: document.getElementById("airlinesModalTitle"),
+    airlinesModalSub: document.getElementById("airlinesModalSub"),
+    airlinesModalBody: document.getElementById("airlinesModalBody"),
     logModal: document.getElementById("logModal"),
     openLogModalBtn: document.getElementById("openLogModalBtn"),
     logRouteCode: document.getElementById("logRouteCode"),
@@ -455,7 +459,7 @@
       .join("");
   }
 
-  function buildAirlineCompareHtml(r) {
+  function getNormalizedAirlines(r) {
     const rawAirlines =
       Array.isArray(r.airlines) && r.airlines.length
         ? r.airlines
@@ -476,8 +480,7 @@
             },
           ];
 
-    // Sort expanded airlines strictly by flight departure timing (earliest -> latest)!
-    const normalized = rawAirlines
+    return rawAirlines
       .map((a) => {
         const displayPrice = a.isSQ ? r.studentFare : a.priceSGD;
         const diffVsSQStudent = displayPrice - r.studentFare;
@@ -485,12 +488,13 @@
         return { ...a, displayPrice, diffVsSQStudent, depMins };
       })
       .sort((a, b) => a.depMins - b.depMins || a.displayPrice - b.displayPrice);
+  }
 
+  function buildAirlineCompareHtml(r) {
+    const normalized = getNormalizedAirlines(r);
     const others = normalized.filter((a) => !a.isSQ);
     const cheapestOther = [...others].sort((a, b) => a.priceSGD - b.priceSGD)[0] || null;
-    const isExpanded = state.expandedRoutes.has(r.code);
 
-    let stripHtml = "";
     if (cheapestOther) {
       const diff = cheapestOther.diffVsSQStudent;
       const diffClass = diff < 0 ? "diff-cheaper" : diff > 0 ? "diff-pricier" : "diff-even";
@@ -500,31 +504,38 @@
           : diff > 0
           ? `${fmtSGD(diff)} pricier`
           : "Same price";
-      stripHtml = `<div class="alt-strip" data-toggle-expand="${r.code}" role="button" tabindex="0" aria-expanded="${isExpanded}">
+      return `<div class="alt-strip" data-open-airlines="${r.code}" role="button" tabindex="0">
         <div class="alt-strip-left">
-          <span class="alt-strip-label">Compare ${others.length} other airline${others.length === 1 ? "" : "s"}</span>
+          <span class="alt-strip-label">Compare ${others.length} other airline${others.length === 1 ? "" : "s"} (popup)</span>
           <span class="alt-strip-name">Cheapest: ${escapeHtml(cheapestOther.airline)} · ${fmtSGD(cheapestOther.priceSGD)}${cheapestOther.isLCC ? ' <span class="mini-tag mini-lcc">Bag extra</span>' : ""}</span>
         </div>
         <div class="alt-strip-right">
           <span class="${diffClass}">${diffText}</span>
-          <span class="expand-chevron">▼</span>
-        </div>
-      </div>`;
-    } else {
-      stripHtml = `<div class="alt-strip" data-toggle-expand="${r.code}" role="button" tabindex="0" aria-expanded="${isExpanded}">
-        <div class="alt-strip-left">
-          <span class="alt-strip-label">Airline details</span>
-          <span class="alt-strip-name">Only Singapore Airlines non-stop available</span>
-        </div>
-        <div class="alt-strip-right">
-          <span class="expand-chevron">▼</span>
+          <span class="expand-chevron" style="transform:none;">↗</span>
         </div>
       </div>`;
     }
 
-    if (!isExpanded) return stripHtml;
+    return `<div class="alt-strip" data-open-airlines="${r.code}" role="button" tabindex="0">
+      <div class="alt-strip-left">
+        <span class="alt-strip-label">Airline details (popup)</span>
+        <span class="alt-strip-name">View ${escapeHtml(r.anchorAirline || "Singapore Airlines")} timing &amp; links</span>
+      </div>
+      <div class="alt-strip-right">
+        <span class="expand-chevron" style="transform:none;">↗</span>
+      </div>
+    </div>`;
+  }
 
+  function openAirlinesModal(code) {
+    const r = state.computed.find((x) => x.code === code);
+    if (!r) return;
+    const normalized = getNormalizedAirlines(r);
     const cheapestPrice = Math.min(...normalized.map((a) => a.displayPrice));
+
+    els.airlinesModalTitle.textContent = `${r.city} (${r.code}) — Compare Airlines`;
+    els.airlinesModalSub.innerHTML = `${escapeHtml(r.region)} · ${escapeHtml(r.windowLabel)} · <strong style="color:var(--sq-gold);">Checked: ${fmtTimestamp(r.checkedTs)}</strong>`;
+
     const rowsHtml = normalized
       .map((a) => {
         const diff = a.diffVsSQStudent;
@@ -550,33 +561,42 @@
         const offUrl = officialAirlineUrl(a.airline, alCode);
         const tUrl = tripComUrl(r);
 
-        return `<div class="airline-row ${a.isSQ ? "is-sq" : ""}">
+        return `<div class="airline-modal-row ${a.isSQ ? "is-sq" : ""}">
           <div>
-            <div class="airline-name">
+            <div class="airline-name" style="font-size:0.95rem;">
               ${escapeHtml(a.airline)}
               ${fn ? `<span class="mini-tag" style="background:rgba(255,255,255,0.08);color:#e2e8f0;">${escapeHtml(fn)}</span>` : ""}
               ${a.isLCC ? '<span class="mini-tag mini-lcc">Budget · Bag extra</span>' : ""}
               ${isCheapest ? '<span class="mini-tag mini-best">Cheapest</span>' : ""}
             </div>
-            <div class="airline-sub"><span class="time-chip-inline">${escapeHtml(timeStr)}</span> · ${escapeHtml(a.durationLabel)} · ${escapeHtml(dateStr)}</div>
-            <div class="airline-sub">${offUrl ? `<a href="${offUrl}" target="_blank" rel="noopener">Official Site ↗</a> · ` : ""}<a href="${tUrl}" target="_blank" rel="noopener">Trip.com ↗</a> · <a href="${alUrl}" target="_blank" rel="noopener">Google Flights ↗</a></div>
+            <div class="airline-sub" style="font-size:0.84rem;margin-top:4px;">
+              <span class="time-chip-inline">${escapeHtml(timeStr)}</span> · ${escapeHtml(a.durationLabel)}
+            </div>
+            <div class="airline-sub" style="font-size:0.84rem;color:#f1f5f9;font-weight:600;margin-top:2px;">
+              📅 ${escapeHtml(dateStr)}
+            </div>
+            <div class="airline-modal-links">
+              ${offUrl ? `<a class="btn btn-secondary btn-sm" href="${offUrl}" target="_blank" rel="noopener">Official Site ↗</a>` : ""}
+              <a class="btn btn-secondary btn-sm" href="${tUrl}" target="_blank" rel="noopener">Trip.com ↗</a>
+              <a class="btn btn-primary btn-sm" href="${alUrl}" target="_blank" rel="noopener">Google Flights ↗</a>
+            </div>
           </div>
-          <div class="airline-price">
+          <div class="airline-price" style="font-size:1.1rem;">
             ${a.isSQ ? `<div>${fmtSGD(r.studentFare)}</div><div class="airline-sub">Adult: ${fmtSGD(a.priceSGD)}</div>` : fmtSGD(a.priceSGD)}
           </div>
-          <div class="airline-diff ${diffCls}">${diffStr}</div>
+          <div class="airline-diff ${diffCls}" style="font-size:0.82rem;">${diffStr}</div>
         </div>`;
       })
       .join("");
 
-    return `${stripHtml}
-      <div class="airline-panel">
-        <div class="airline-panel-header">
-          <span>Sorted by Flight Time (Earliest → Latest)</span>
-          <span>Price &middot; vs SQ</span>
-        </div>
-        ${rowsHtml}
-      </div>`;
+    els.airlinesModalBody.innerHTML = `<div class="airline-panel" style="border-top:none;padding-top:0;gap:10px;">
+      <div class="airline-panel-header">
+        <span>Sorted by Flight Time (Earliest → Latest)</span>
+        <span>Price · vs SQ</span>
+      </div>
+      ${rowsHtml}
+    </div>`;
+    els.airlinesModal.classList.remove("hidden");
   }
 
   function renderRouteCards(items) {
@@ -837,12 +857,9 @@
     });
 
     els.routesGrid.addEventListener("click", (e) => {
-      const expand = e.target.closest("[data-toggle-expand]");
-      if (expand) {
-        const code = expand.dataset.toggleExpand;
-        if (state.expandedRoutes.has(code)) state.expandedRoutes.delete(code);
-        else state.expandedRoutes.add(code);
-        recalculateAndRender();
+      const openAl = e.target.closest("[data-open-airlines]");
+      if (openAl) {
+        openAirlinesModal(openAl.dataset.openAirlines);
         return;
       }
       const det = e.target.closest("[data-detail]");
@@ -850,13 +867,15 @@
     });
     els.routesGrid.addEventListener("keydown", (e) => {
       if (e.key !== "Enter" && e.key !== " ") return;
-      const expand = e.target.closest("[data-toggle-expand]");
-      if (!expand) return;
+      const openAl = e.target.closest("[data-open-airlines]");
+      if (!openAl) return;
       e.preventDefault();
-      const code = expand.dataset.toggleExpand;
-      if (state.expandedRoutes.has(code)) state.expandedRoutes.delete(code);
-      else state.expandedRoutes.add(code);
-      recalculateAndRender();
+      openAirlinesModal(openAl.dataset.openAirlines);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.add("hidden"));
+      }
     });
     els.routesGrid.addEventListener("change", (e) => {
       const cb = e.target.closest("input[data-compare]");
