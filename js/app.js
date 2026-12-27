@@ -5,7 +5,7 @@
     faresData: null,
     historyData: null,
     memoryData: null,
-    tripDays: 11,
+    tripDays: 10,
     roomSplit: 2,
     discountPct: 10,
     discountMode: "base", // "base" (72% share) | "total"
