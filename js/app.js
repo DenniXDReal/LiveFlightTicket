@@ -290,6 +290,29 @@
     return "https://www.singaporeair.com/en_UK/sg/plan-travel/promotions/student-privileges/";
   }
 
+  function officialAirlineUrl(airlineName, code) {
+    const low = String(airlineName || "").toLowerCase();
+    const c = String(code || "").toUpperCase();
+    if (low.includes("singapore") || c === "SQ") return "https://www.singaporeair.com/en_UK/sg/plan-travel/promotions/student-privileges/";
+    if (low.includes("scoot") || c === "TR") return "https://www.flyscoot.com/en";
+    if (low.includes("vietnam airlines") || c === "VN") return "https://www.vietnamairlines.com/sg/en/home";
+    if (low.includes("vietjet") || c === "VJ") return "https://www.vietjetair.com/en";
+    if (low.includes("air china") || c === "CA") return "https://www.airchina.sg/SG/GB/Home";
+    if (low.includes("china southern") || c === "CZ") return "https://www.csair.com/sg/en/";
+    if (low.includes("china eastern") || c === "MU") return "https://sg.ceair.com/en/";
+    if (low.includes("shenzhen") || c === "ZH") return "https://global.shenzhenair.com/";
+    if (low.includes("xiamen") || c === "MF") return "https://www.xiamenair.com/en-sg/";
+    if (low.includes("spring") || c === "9C") return "https://en.ch.com/";
+    if (low.includes("chongqing") || c === "OQ") return "https://www.chongqingairlines.cn/";
+    if (low.includes("hainan") || c === "HU") return "https://www.hainanairlines.com/SG/GB/Home";
+    if (low.includes("thai airways") || c === "TG") return "https://www.thaiairways.com/en_SG/index.page";
+    if (low.includes("bangkok airways") || c === "PG") return "https://www.bangkokair.com/";
+    if (low.includes("airasia") || c === "FD" || c === "AK") return "https://www.airasia.com/en/gb";
+    if (low.includes("cathay") || c === "CX") return "https://www.cathaypacific.com/cx/en_SG.html";
+    if (low.includes("juneyao") || c === "HO") return "https://global.juneyaoair.com/";
+    return "";
+  }
+
   function tripComUrl(route) {
     const dep = route.sampleDepartDate || "2027-03-10";
     const ret = route.sampleReturnDate || "2027-03-24";
@@ -524,6 +547,8 @@
         const dateStr = a.departDate ? `${fmtShortDate(a.departDate)} → ${fmtShortDate(a.returnDate)}` : "";
         const alCode = a.isSQ ? "SQ" : (a.code || "").replace(/[^A-Z0-9]/gi, "").slice(0, 2).toUpperCase();
         const alUrl = googleFlightsUrl(r, alCode, a.departDate, a.returnDate);
+        const offUrl = officialAirlineUrl(a.airline, alCode);
+        const tUrl = tripComUrl(r);
 
         return `<div class="airline-row ${a.isSQ ? "is-sq" : ""}">
           <div>
@@ -533,8 +558,8 @@
               ${a.isLCC ? '<span class="mini-tag mini-lcc">Budget · Bag extra</span>' : ""}
               ${isCheapest ? '<span class="mini-tag mini-best">Cheapest</span>' : ""}
             </div>
-            <div class="airline-sub"><span class="time-chip-inline">${escapeHtml(timeStr)}</span> · ${escapeHtml(a.durationLabel)}</div>
-            <div class="airline-sub">${escapeHtml(dateStr)} · <a href="${alUrl}" target="_blank" rel="noopener">View on Google Flights ↗</a></div>
+            <div class="airline-sub"><span class="time-chip-inline">${escapeHtml(timeStr)}</span> · ${escapeHtml(a.durationLabel)} · ${escapeHtml(dateStr)}</div>
+            <div class="airline-sub">${offUrl ? `<a href="${offUrl}" target="_blank" rel="noopener">Official Site ↗</a> · ` : ""}<a href="${tUrl}" target="_blank" rel="noopener">Trip.com ↗</a> · <a href="${alUrl}" target="_blank" rel="noopener">Google Flights ↗</a></div>
           </div>
           <div class="airline-price">
             ${a.isSQ ? `<div>${fmtSGD(r.studentFare)}</div><div class="airline-sub">Adult: ${fmtSGD(a.priceSGD)}</div>` : fmtSGD(a.priceSGD)}
