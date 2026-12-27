@@ -46,6 +46,13 @@ CHINA_DATE_PAIRS = [
     ("2027-03-15", "2027-03-25"),  # 11d
 ]
 
+THAILAND_DATE_PAIRS = [
+    ("2027-03-08", "2027-03-19"),  # 12d (Early Mar)
+    ("2027-03-18", "2027-03-29"),  # 12d (Late Mar)
+    ("2027-04-04", "2027-04-15"),  # 12d (Early Apr / Songkran window)
+    ("2027-04-16", "2027-04-27"),  # 12d (Late Apr)
+]
+
 VIETNAM_DATE_PAIRS = [
     ("2027-03-10", "2027-03-24"),  # 15d (Mar)
     ("2027-03-20", "2027-03-31"),  # 12d (Late Mar)
@@ -239,6 +246,7 @@ def fetch_via_fast_flights(
     depart_date: str,
     return_date: str,
     checked_at: str,
+    max_stops: int = 0,
 ) -> tuple[list[dict[str, Any]], str]:
     try:
         from fast_flights import FlightQuery, Passengers, create_query, fetch_flights_html  # type: ignore
@@ -248,18 +256,18 @@ def fetch_via_fast_flights(
     try:
         query_all = create_query(
             flights=[
-                FlightQuery(date=depart_date, from_airport=origin, to_airport=dest, max_stops=0),
-                FlightQuery(date=return_date, from_airport=dest, to_airport=origin, max_stops=0),
+                FlightQuery(date=depart_date, from_airport=origin, to_airport=dest, max_stops=max_stops),
+                FlightQuery(date=return_date, from_airport=dest, to_airport=origin, max_stops=max_stops),
             ],
             seat="economy",
             trip="round-trip",
             passengers=Passengers(adults=1),
             currency="SGD",
-            max_stops=0,
+            max_stops=max_stops,
         )
         rows = _safe_parse_google_flights_html(fetch_flights_html(query_all), depart_date, return_date, checked_at)
 
-        if not any(r.get("isSQ") for r in rows):
+        if max_stops == 0 and not any(r.get("isSQ") for r in rows):
             query_sq = create_query(
                 flights=[
                     FlightQuery(date=depart_date, from_airport=origin, to_airport=dest, max_stops=0, airlines=["SQ"]),
@@ -361,14 +369,17 @@ def main() -> int:
     for route in fares_data["routes"]:
         code = route["code"]
         region = route.get("region", "China")
+        max_stops = int(route.get("maxStops", 0))
         if args.depart and args.return_date:
             pairs = [(args.depart, args.return_date)]
         elif region == "Vietnam":
             pairs = VIETNAM_DATE_PAIRS
+        elif region == "Thailand":
+            pairs = THAILAND_DATE_PAIRS
         else:
             pairs = CHINA_DATE_PAIRS
 
-        window_label = "Mar – Apr 2027" if region == "Vietnam" else "7 Mar – 27 Mar 2027"
+        window_label = "Mar – Apr 2027" if region in ("Vietnam", "Thailand") else "7 Mar – 27 Mar 2027"
         route["scanWindowLabel"] = window_label
 
         merged: list[dict[str, Any]] = []
@@ -380,7 +391,7 @@ def main() -> int:
             if args.provider in ("auto", "serpapi") and serpapi_key:
                 rows, status = fetch_via_serpapi(origin, code, dep, ret, serpapi_key, checked_at)
             elif args.provider in ("auto", "fast_flights"):
-                rows, status = fetch_via_fast_flights(origin, code, dep, ret, checked_at)
+                rows, status = fetch_via_fast_flights(origin, code, dep, ret, checked_at, max_stops=max_stops)
 
             if rows:
                 merged = merge_airline_rows(merged, rows)
@@ -390,30 +401,31 @@ def main() -> int:
 
         if merged:
             sq_rows = [a for a in merged if a.get("isSQ")]
-            if sq_rows:
-                best_sq = min(sq_rows, key=lambda x: x["priceSGD"])
-                dep, ret = best_sq["departDate"], best_sq["returnDate"]
-                days = (dt.date.fromisoformat(ret) - dt.date.fromisoformat(dep)).days + 1
-                route["publicFareSGD"] = best_sq["priceSGD"]
-                route["publicFareHighSGD"] = best_sq["priceSGD"]
-                route["sampleDepartDate"] = dep
-                route["sampleReturnDate"] = ret
-                route["sampleDays"] = days
-                if best_sq.get("flightNumber"):
-                    route["sqFlightNumber"] = best_sq["flightNumber"]
-                if best_sq.get("departTime") and best_sq.get("arrivalTime"):
-                    route["sqDepartTime"] = best_sq["departTime"]
-                    route["sqArrivalTime"] = best_sq["arrivalTime"]
-                if best_sq.get("durationLabel"):
-                    route["durationLabel"] = best_sq["durationLabel"]
-                route["bestWindowNote"] = f"{window_label} · cheapest SQ: {dep} to {ret} ({days}d)"
+            anchor = min(sq_rows, key=lambda x: x["priceSGD"]) if sq_rows else min(merged, key=lambda x: x["priceSGD"])
+            dep, ret = anchor["departDate"], anchor["returnDate"]
+            days = (dt.date.fromisoformat(ret) - dt.date.fromisoformat(dep)).days + 1
+            route["publicFareSGD"] = anchor["priceSGD"]
+            route["publicFareHighSGD"] = anchor["priceSGD"]
+            route["sampleDepartDate"] = dep
+            route["sampleReturnDate"] = ret
+            route["sampleDays"] = days
+            route["anchorIsSQ"] = bool(anchor.get("isSQ"))
+            route["anchorAirline"] = anchor.get("airline", "Singapore Airlines")
+            if anchor.get("flightNumber"):
+                route["sqFlightNumber"] = anchor["flightNumber"]
+            if anchor.get("departTime") and anchor.get("arrivalTime"):
+                route["sqDepartTime"] = anchor["departTime"]
+                route["sqArrivalTime"] = anchor["arrivalTime"]
+            if anchor.get("durationLabel"):
+                route["durationLabel"] = anchor["durationLabel"]
+            route["bestWindowNote"] = f"{window_label} · cheapest: {dep} to {ret} ({days}d)"
             route["airlines"] = merged
             route["checkedAt"] = checked_at
             route["source"] = "live_feed"
             route["sourceLabel"] = f"Live ({today_str})"
             updated_count += 1
-            sq_fn = route.get("sqFlightNumber") or (route["flightNumbers"][0] if route.get("flightNumbers") else "SQ")
-            print(f"[LIVE] {code} ({region}): {sq_fn} SGD={route['publicFareSGD']} {route.get('sqDepartTime','')}→{route.get('sqArrivalTime','')} | {len(merged)} airlines")
+            sq_fn = route.get("sqFlightNumber") or anchor.get("code") or "FLIGHT"
+            print(f"[LIVE] {code} ({region}): {sq_fn} {anchor.get('airline')} SGD={route['publicFareSGD']} {route.get('sqDepartTime','')}→{route.get('sqArrivalTime','')} | {len(merged)} airlines")
         else:
             print(f"[KEEP] {code}: SGD {route['publicFareSGD']} ({last_status})")
 

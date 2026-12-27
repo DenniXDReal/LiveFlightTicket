@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIA Flight Tracker — China &amp; Vietnam (Sorted by Flight Time)</title>
-  <link rel="stylesheet" href="css/styles.css?v=5" />
+  <title>Live Flight Tracker — China, Vietnam &amp; Thailand (26 Routes)</title>
+  <link rel="stylesheet" href="css/styles.css?v=7" />
 </head>
 <body>
   <div class="app-shell">
@@ -13,8 +13,8 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">SQ</div>
         <div>
-          <div class="brand-title">Singapore Airlines Flight Tracker</div>
-          <div class="brand-sub">China (<strong>7–27 Mar 2027</strong>) &middot; Vietnam (<strong>Mar–Apr 2027</strong>) &middot; Non-stop round-trip (10+ days)</div>
+          <div class="brand-title">Live Flight Tracker — China, Vietnam &amp; Thailand</div>
+          <div class="brand-sub">China (<strong>7–27 Mar 2027</strong>) &middot; Vietnam &amp; Thailand (<strong>Mar–Apr 2027</strong>) &middot; 10+ days &middot; Chiang Rai preferred</div>
         </div>
       </div>
 
@@ -54,9 +54,10 @@
       <!-- Simple 1-row Filter & Sort Bar -->
       <div class="quick-bar">
         <div class="region-tabs" id="regionTabs">
-          <button type="button" class="pill-btn active" data-region="ALL">All (11)</button>
-          <button type="button" class="pill-btn" data-region="China">China · 7–27 Mar (9)</button>
-          <button type="button" class="pill-btn" data-region="Vietnam">Vietnam · Mar–Apr (2)</button>
+          <button type="button" class="pill-btn active" data-region="ALL">All (26)</button>
+          <button type="button" class="pill-btn" data-region="China">China · 7–27 Mar (19)</button>
+          <button type="button" class="pill-btn" data-region="Vietnam">Vietnam · Mar–Apr (3)</button>
+          <button type="button" class="pill-btn" data-region="Thailand">Thailand · Mar–Apr (4)</button>
         </div>
 
         <select id="sortSelect" class="sort-inline" aria-label="Sort flights">
@@ -117,8 +118,8 @@
 
       <!-- Route Cards Grid -->
       <section class="section-heading">
-        <h2>All Flights <span id="visibleCount" class="count-badge">11</span></h2>
-        <span class="hint-text">Ordered by <strong>departure flight time</strong>. Click <strong>Compare airlines</strong> on any card to see other airlines &amp; price differences.</span>
+        <h2>All Flights <span id="visibleCount" class="count-badge">26</span></h2>
+        <span class="hint-text">Ordered by <strong>departure flight time</strong>. Click <strong>Compare airlines</strong> on any card to see every airline &amp; price difference.</span>
       </section>
       <section id="routesGrid" class="routes-grid" aria-live="polite"></section>
 
@@ -153,6 +154,7 @@
               <option value="ALL">All Destinations</option>
               <option value="China">China Only</option>
               <option value="Vietnam">Vietnam Only</option>
+              <option value="Thailand">Thailand Only</option>
             </select>
           </div>
         </div>
@@ -275,6 +277,6 @@ Vietnam: Mar – Apr 2027 (min 10 days)</pre>
     </div>
   </div>
 
-  <script src="js/app.js?v=6"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>

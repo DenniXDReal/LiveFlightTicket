@@ -133,7 +133,7 @@
     state.historyData = history;
     state.memoryData = memory;
 
-    els.lastUpdatedText.textContent = `Last checked: ${fmtTimestamp(fares.lastUpdated)}`;
+    els.lastUpdatedText.textContent = `Checked: ${fmtTimestamp(fares.lastUpdated)}`;
     populateLogSelect();
     renderMemoryTab();
     recalculateAndRender();
@@ -145,7 +145,9 @@
     const calcDays = state.tripDays;
     const nights = Math.max(calcDays - 1, 9);
     const baseShare = state.memoryData?.studentPrivileges?.typicalBaseFareShare ?? 0.72;
-    const eligible = !route.isPromoLikely || state.applyToPromo;
+    const maxStops = Number(route.maxStops || 0);
+    const anchorIsSQ = route.anchorIsSQ !== undefined ? Boolean(route.anchorIsSQ) : true;
+    const eligible = anchorIsSQ && (!route.isPromoLikely || state.applyToPromo);
 
     const listedFare = route.publicFareSGD;
     const rawDiscount = eligible
@@ -218,6 +220,8 @@
       depMinutes,
       checkedTs,
       windowLabel,
+      maxStops,
+      anchorIsSQ,
     };
   }
 
@@ -241,12 +245,12 @@
     });
   }
 
-  function encodeTfsLeg(dateStr, fromCode, toCode, airlineCode) {
+  function encodeTfsLeg(dateStr, fromCode, toCode, airlineCode, maxStops = 0) {
     const enc = (s) => Array.from(new TextEncoder().encode(s));
     const dateBytes = enc(dateStr);
     const fromBytes = enc(fromCode.toUpperCase());
     const toBytes = enc(toCode.toUpperCase());
-    const body = [0x12, dateBytes.length, ...dateBytes, 0x28, 0x00];
+    const body = [0x12, dateBytes.length, ...dateBytes, 0x28, maxStops];
     if (airlineCode && /^[A-Z0-9]{2}$/i.test(airlineCode)) {
       const alBytes = enc(airlineCode.toUpperCase());
       body.push(0x32, alBytes.length, ...alBytes);
@@ -258,10 +262,10 @@
     return [0x1a, body.length, ...body];
   }
 
-  function buildDirectFlightsUrl(fromCode, toCode, depDate, retDate, airlineCode) {
+  function buildDirectFlightsUrl(fromCode, toCode, depDate, retDate, airlineCode, maxStops = 0) {
     const bytes = [
-      ...encodeTfsLeg(depDate, fromCode, toCode, airlineCode),
-      ...encodeTfsLeg(retDate, toCode, fromCode, airlineCode),
+      ...encodeTfsLeg(depDate, fromCode, toCode, airlineCode, maxStops),
+      ...encodeTfsLeg(retDate, toCode, fromCode, airlineCode, maxStops),
       0x42, 0x01, 0x01,
       0x48, 0x01,
       0x98, 0x01, 0x01,
@@ -275,7 +279,7 @@
   function googleFlightsUrl(route, airlineCode = "SQ", customDep = "", customRet = "") {
     const dep = customDep || route.sampleDepartDate || "2027-03-10";
     const ret = customRet || route.sampleReturnDate || "2027-03-24";
-    return buildDirectFlightsUrl("SIN", route.code, dep, ret, airlineCode);
+    return buildDirectFlightsUrl("SIN", route.code, dep, ret, airlineCode, Number(route.maxStops || 0));
   }
 
   function siaUrl() {
@@ -284,14 +288,16 @@
 
   function renderTopPicks(allComputed) {
     const byWorth = [...allComputed].sort((a, b) => b.worthScore - a.worthScore);
-    const bestOverall = byWorth[0];
     const bestChina = byWorth.find((r) => r.region === "China");
     const bestVietnam = byWorth.find((r) => r.region === "Vietnam");
+    const bestThailand =
+      byWorth.find((r) => r.region === "Thailand" && r.preferred) ||
+      byWorth.find((r) => r.region === "Thailand");
 
     const picks = [
-      { badge: "★ #1 Most Worth Overall", cls: "pick-overall", r: bestOverall },
-      { badge: "🇨🇳 Best China Pick (7–27 Mar)", cls: "", r: bestChina },
+      { badge: "🇨🇳 Best China Pick (7–27 Mar)", cls: "pick-overall", r: bestChina },
       { badge: "🇻🇳 Best Vietnam Pick (Mar–Apr)", cls: "", r: bestVietnam },
+      { badge: "🇹🇭 Best Thailand Pick (Mar–Apr · Preferred)", cls: "", r: bestThailand },
     ].filter((p) => p.r);
 
     els.picksGrid.innerHTML = picks
@@ -303,15 +309,15 @@
           </div>
           <div class="pick-title">${escapeHtml(r.city)} <span class="route-code">${r.code}</span></div>
           <div class="pick-flight-line">✈ ${escapeHtml(r.flightNumDisplay)} · <strong>${escapeHtml(r.timingLabel)}</strong> (${r.durationLabel})</div>
-          <div class="pick-flight-line" style="color:#9ab0ce;">📅 ${fmtShortDate(r.sampleDepartDate)} → ${fmtShortDate(r.sampleReturnDate)} (${r.flightDays} days)</div>
+          <div class="pick-date-big">📅 ${fmtShortDate(r.sampleDepartDate)} → ${fmtShortDate(r.sampleReturnDate)} (${r.flightDays} days)</div>
           <div class="pick-prices">
             <div><div class="lbl">Adult Price</div><div class="val">${fmtSGD(r.listedFare)}</div></div>
-            <div><div class="lbl">Student Price</div><div class="val gold">${fmtSGD(r.studentFare)}</div></div>
+            <div><div class="lbl">${r.anchorIsSQ ? "Student Price" : "Lowest Price"}</div><div class="val gold">${fmtSGD(r.studentFare)}</div></div>
             <div><div class="lbl">Est. Total Trip</div><div class="val">${fmtSGD(r.allInTotal)}</div></div>
           </div>
           <div class="pick-reason">${escapeHtml(r.verdict)}</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:4px;">
-            <span class="pick-ts">🕒 ${fmtTimestamp(r.checkedTs)}</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">
+            <span class="pick-ts-bold">🕒 Checked: ${fmtTimestamp(r.checkedTs)}</span>
             <a class="btn btn-primary btn-sm" href="${googleFlightsUrl(r, "")}" target="_blank" rel="noopener">All Airlines ↗</a>
           </div>
         </article>`;
@@ -518,8 +524,8 @@
         return `<article class="route-card ${isExpanded ? "expanded" : ""}">
           <div class="route-top">
             <div>
-              <div class="route-title">${escapeHtml(r.city)}<span class="route-code">${r.code}</span></div>
-              <div class="route-sub">${r.region} · ${escapeHtml(r.windowLabel)} · Non-stop</div>
+              <div class="route-title">${escapeHtml(r.city)}<span class="route-code">${r.code}</span>${r.preferred ? ' <span class="tag-preferred">★ Preferred</span>' : ""}${r.maxStops > 0 ? ' <span class="tag-stop">Up to 1 stop</span>' : ""}</div>
+              <div class="route-sub">${r.region} · ${escapeHtml(r.windowLabel)} · ${escapeHtml(r.anchorAirline || "Singapore Airlines")}</div>
             </div>
             <div class="worth-badge">
               <span class="worth-score">${r.worthScore}</span>
@@ -527,15 +533,15 @@
             </div>
           </div>
 
-          <!-- Flight timing first & super clear -->
+          <!-- Flight timing first, BIG dates & BOLD Checked timestamp -->
           <div class="clean-flight-panel">
             <div class="cf-timing-hero">
               <span class="cf-time-big">🕒 ${escapeHtml(r.timingLabel)}</span>
               <span class="cf-flight-pill">${escapeHtml(r.flightNumDisplay)} · ${escapeHtml(r.durationLabel)}</span>
             </div>
             <div class="cf-meta-line">
-              <span>📅 ${fmtShortDate(r.sampleDepartDate)} → ${fmtShortDate(r.sampleReturnDate)} (${r.flightDays} days)</span>
-              <span>Checked: ${fmtTimestamp(r.checkedTs)}</span>
+              <span class="cf-date-big">📅 ${fmtShortDate(r.sampleDepartDate)} → ${fmtShortDate(r.sampleReturnDate)} (${r.flightDays} days)</span>
+              <span class="cf-checked-bold">Checked: ${fmtTimestamp(r.checkedTs)}</span>
             </div>
           </div>
 
@@ -544,12 +550,12 @@
             <div class="dp-box">
               <div class="dp-lbl">Adult Full Price</div>
               <div class="dp-val">${fmtSGD(r.listedFare)}</div>
-              <div class="dp-sub">Round-trip listed</div>
+              <div class="dp-sub">${r.anchorIsSQ ? "Round-trip listed (SQ)" : escapeHtml(r.anchorAirline || "Lowest listed")}</div>
             </div>
             <div class="dp-box student">
-              <div class="dp-lbl">Student Price</div>
+              <div class="dp-lbl">${r.anchorIsSQ ? "Student Price" : "Lowest Available"}</div>
               <div class="dp-val">${fmtSGD(r.studentFare)}</div>
-              <div class="dp-sub">${r.discountApplied ? `Save ${fmtSGD(r.studentSaving)} · 40 kg bag` : `Promo fare · 40 kg bag`}</div>
+              <div class="dp-sub">${r.anchorIsSQ ? (r.discountApplied ? `Save ${fmtSGD(r.studentSaving)} · 40 kg bag` : `Promo fare · 40 kg bag`) : "No SQ student fare on route"}</div>
             </div>
           </div>
 
