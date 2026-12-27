@@ -1,0 +1,188 @@
+{
+  "sourceDocument": "SIA Student Fares (PDF Memory)",
+  "lastCapturedDate": "2026-12-26",
+  "defaultWindow": {
+    "start": "2027-03-07",
+    "end": "2027-03-27",
+    "minDays": 10,
+    "maxDays": 14,
+    "preferredDays": 11
+  },
+  "studentPrivileges": {
+    "program": "KrisFlyer Student Privileges",
+    "standardDiscountMinPct": 10,
+    "standardDiscountMaxPct": 20,
+    "typicalBaseFareShare": 0.72,
+    "checkedBaggage": "40 kg (all China & Vietnam routes)",
+    "dateChange": "1 complimentary first booking change (fare difference still applies)",
+    "promoNote": "Official 10% student discount excludes Promo fare buckets (e.g. Economy Lite promos), though 40 kg baggage and 1 free change still apply."
+  },
+  "preferences": {
+    "airline": "Singapore Airlines (SQ) non-stop only",
+    "origin": "SIN",
+    "excludeEsimDefault": true,
+    "defaultRoomSplit": 2,
+    "preferredRoomTypes": [
+      "Twin Room (2 beds) for 2 pax",
+      "Family / Parent-Child Room (1 Queen/Double + 1 Single/Tatami) for 3 pax"
+    ],
+    "hotelPriority": [
+      "Free self-service washers & dryers",
+      "Near major subway interchange / rail hubs",
+      "Verified foreign passport acceptance (Trip.com)",
+      "Newer renovations (2023–2026 / Hanting 3.5+)"
+    ]
+  },
+  "referenceBudgets": [
+    {
+      "id": "beijing-10-11",
+      "title": "Beijing-Only Base Camp (10–11 Days, 9–10 Nights)",
+      "badge": "Best Value in PDF",
+      "flight": "SGD 413 – 430 (earlier) / 416 – 485 (Dec checks)",
+      "trains": "SGD 35 – 105 (Tianjin ~20 + optional Datong ~75–85 + Great Wall ~10)",
+      "split2": {
+        "hotels": "SGD 265 – 400",
+        "daily": "SGD 480 – 780",
+        "upfront": "SGD 713 – 935",
+        "allIn": "SGD 1,193 – 1,715"
+      },
+      "split3": {
+        "hotels": "SGD 205 – 310",
+        "daily": "SGD 465 – 750",
+        "upfront": "SGD 653 – 845",
+        "allIn": "SGD 1,118 – 1,595"
+      },
+      "note": "Excludes eSIM (~SGD 20–35). Anchor in Dongcheng/Xicheng with daypack hops to Tianjin and optional 1-night Datong."
+    },
+    {
+      "id": "beijing-14",
+      "title": "Beijing-Only Base Camp (14 Days, 13 Nights)",
+      "badge": "Relaxed Pace",
+      "flight": "SGD 413 – 430",
+      "trains": "SGD 35 – 105",
+      "split2": {
+        "hotels": "SGD 360 – 520",
+        "daily": "SGD 605 – 1,005",
+        "upfront": "SGD 723 – 1,055",
+        "allIn": "SGD 1,413 – 2,060"
+      },
+      "split3": {
+        "hotels": "SGD 275 – 400",
+        "daily": "SGD 585 – 970",
+        "upfront": "SGD 723 – 1,055",
+        "allIn": "SGD 1,308 – 1,905"
+      },
+      "note": "Saves ~SGD 200–350/pax vs adding Shanghai by skipping the ~SGD 115 G-train and higher Shanghai nightly hotel rates."
+    },
+    {
+      "id": "beijing-shanghai-14",
+      "title": "Beijing + Shanghai Multi-City (14 Days, 13 Nights)",
+      "badge": "2-Region Loop",
+      "flight": "SGD 465 – 500 (multi-city SIN→PEK/PVG→SIN)",
+      "trains": "SGD 160 – 280 (BJ-SH ~103–126 + Tianjin/Suzhou/Hangzhou)",
+      "split2": {
+        "hotels": "SGD 390 – 585",
+        "daily": "SGD 625 – 1,045",
+        "upfront": "SGD 1,015 – 1,365",
+        "allIn": "SGD 1,640 – 2,410"
+      },
+      "split3": {
+        "hotels": "SGD 300 – 450",
+        "daily": "SGD 605 – 1,010",
+        "upfront": "SGD 925 – 1,230",
+        "allIn": "SGD 1,530 – 2,240"
+      },
+      "note": "Excludes eSIM. Shift 2–3 Shanghai nights to Suzhou/Hangzhou (~SGD 50–70/night) to trim SGD 80–120."
+    }
+  ],
+  "beijingHotels": [
+    {
+      "name": "Atour Hotel of Beijing Tiananmen Wangfujing Pedestrian Street",
+      "area": "Wangfujing (Dongcheng)",
+      "metro": "~3 min walk to Line 8 (Jinyuhutong)",
+      "rooms": "Twin (27–28 m²) & Family (1 Queen + 1 Single, 30–32 m²)",
+      "ratePerRoom": "SGD 85 – 115",
+      "perks": "Free 24-hr washers & dryers, mini-fridge w/ free drinks, late-night free congee, robot delivery, 2 PM checkout."
+    },
+    {
+      "name": "JI Hotel (Beijing Tian'anmen Square Wangfujing)",
+      "area": "Wangfujing (Dongcheng)",
+      "metro": "~170 m to Wangfujing St, near Lines 1 & 8",
+      "rooms": "Twin & Family / Superior Family (1 Double + 1 Tatami, 21–22 m²)",
+      "ratePerRoom": "SGD 65 – 90",
+      "perks": "Free guest laundry room, free gym, robot delivery, luggage storage."
+    },
+    {
+      "name": "JI Hotel (Tiananmen Square Qianmen Subway Station)",
+      "area": "Qianmen / Dashilar (Xicheng)",
+      "metro": "Near Line 2 & Line 8 (direct north/south)",
+      "rooms": "Guestroom (2 Beds) & Family (1 Double + 1 Single, 26 m²)",
+      "ratePerRoom": "SGD 65 – 90",
+      "perks": "Free self-service laundry, mini-fridge, smart room controls, steps from Qianmen food street."
+    },
+    {
+      "name": "JI Hotel (Beijing Xidan)",
+      "area": "Xidan (Xicheng)",
+      "metro": "~300 m to Xidan Station (Line 4 direct to Beijing South)",
+      "rooms": "Twin & Family (1 Double + 1 Single, 24 m²) / Superior (30 m²)",
+      "ratePerRoom": "SGD 65 – 90",
+      "perks": "Free washer/dryer room, delivery robots, across from Xidan Joy City mall."
+    },
+    {
+      "name": "BEI JING TONG RUN HOTEL (Opened 2025)",
+      "area": "Dongdan / Wangfujing (Dongcheng)",
+      "metro": "~210 m to Dongdan Station (Lines 1 & 5)",
+      "rooms": "Twin, Family & Suites (up to 56 m²)",
+      "ratePerRoom": "SGD 70 – 95",
+      "perks": "Free washers & dryers, smart toilets, mini-fridge, delivery robots."
+    },
+    {
+      "name": "Yitel Hotel (Jianguomenwai / Yong'anli)",
+      "area": "Chaoyang / Jianguomen",
+      "metro": "~810 m to Yong'anli (Line 1), near Beijing Railway Station",
+      "rooms": "Twin & Family Rooms",
+      "ratePerRoom": "SGD 65 – 85",
+      "perks": "Free laundry room linked to in-room TV (shows timer & availability!), small gym, parcel lockers."
+    },
+    {
+      "name": "CITY JOY HOTEL (Bonus Budget Option)",
+      "area": "Jinsong (Chaoyang)",
+      "metro": "Metro shuttle provided (further southeast)",
+      "rooms": "Twin & Xiyue Family (2 Queen beds)",
+      "ratePerRoom": "SGD 55 – 75",
+      "perks": "In-room washer/dryer + free hotel laundry service."
+    }
+  ],
+  "routingPlaybook": [
+    {
+      "title": "Don't Fly Into Chongqing (CKG) Directly",
+      "impact": "Save ~SGD 200+ / pax",
+      "detail": "CKG direct SQ fare was SGD 747 on Dec 20. Fly into Chengdu (TFU, SGD 497 on Dec 26) and take the 1–1.5 hr high-speed train to Chongqing instead."
+    },
+    {
+      "title": "Hangzhou (HGH) Backdoor Into East China",
+      "impact": "Save ~SGD 50–120 / pax",
+      "detail": "HGH (SGD 443–479) beats PVG (SGD 528–560) and puts you 45–60 min from Shanghai and ~1.5 hr from Suzhou by bullet train, with cheaper hotels."
+    },
+    {
+      "title": "Beijing-Only Base Camp vs BJ+SH",
+      "impact": "Save ~SGD 200–350 / pax",
+      "detail": "Keep one hotel base in Dongcheng/Xicheng (no hauling big suitcases on G-trains). Take a daypack to Tianjin (30 min) or overnight pack to Datong (2 hr)."
+    },
+    {
+      "title": "PEK vs PKX Airport Tip",
+      "impact": "Both ~20–25 min rail",
+      "detail": "PEK connects to Dongzhimen (Lines 2 & 13) via Capital Airport Express (~20–25 min). PKX connects to Caoqiao (Lines 10 & 19) in ~20 min."
+    },
+    {
+      "title": "12306 Bullet Train Booking Window",
+      "impact": "Opens 15 days before departure",
+      "detail": "For mid-March 2027 travel, book flights & hotels now and wait until late February 2027 for Railway 12306 / Alipay train tickets. Add all 2–3 passports in one account to get adjacent seats."
+    },
+    {
+      "title": "3-Pax Didi vs Subway",
+      "impact": "~SGD 1–2 / pax",
+      "detail": "In China, a 4-seater Didi (via Alipay mini-program) is often CNY 15–30 (~SGD 2.80–5.60 total), cheaper and door-to-door than 3 subway tickets."
+    }
+  ]
+}

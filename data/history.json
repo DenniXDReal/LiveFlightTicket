@@ -1,0 +1,76 @@
+{
+  "snapshots": [
+    {
+      "date": "2026-12-10",
+      "label": "Earlier PDF Baseline",
+      "source": "pdf_baseline",
+      "fares": {
+        "PEK": 418,
+        "PKX": 422,
+        "TFU": 627,
+        "HGH": 443,
+        "SZX": 550,
+        "PVG": 560,
+        "CAN": 654,
+        "XMN": 577,
+        "CKG": 747,
+        "SGN": 365,
+        "DAD": 415
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "label": "PDF Check (Dec 20)",
+      "source": "pdf_dec20",
+      "fares": {
+        "PEK": 485,
+        "PKX": 468,
+        "TFU": 511,
+        "HGH": 443,
+        "SZX": 550,
+        "PVG": 560,
+        "CAN": 654,
+        "XMN": 577,
+        "CKG": 747,
+        "SGN": 380,
+        "DAD": 425
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "label": "PDF Check (Dec 26)",
+      "source": "pdf_dec26",
+      "fares": {
+        "PEK": 416,
+        "PKX": 468,
+        "TFU": 497,
+        "HGH": 479,
+        "SZX": 496,
+        "PVG": 528,
+        "CAN": 529,
+        "XMN": 577,
+        "CKG": 747,
+        "SGN": 365,
+        "DAD": 415
+      }
+    },
+    {
+      "date": "2026-12-27",
+      "label": "Daily Auto (2026-12-27)",
+      "source": "live_feed",
+      "fares": {
+        "PEK": 463,
+        "PKX": 603,
+        "TFU": 539,
+        "HGH": 529,
+        "SZX": 513,
+        "PVG": 547,
+        "CAN": 679,
+        "XMN": 713,
+        "CKG": 747,
+        "SGN": 257,
+        "DAD": 613
+      }
+    }
+  ]
+}
