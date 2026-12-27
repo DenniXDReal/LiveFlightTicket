@@ -389,7 +389,10 @@
           <div class="pick-reason">${escapeHtml(r.verdict)}</div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">
             <span class="pick-ts-bold">🕒 Checked: ${fmtTimestamp(r.checkedTs)}</span>
-            <a class="btn btn-primary btn-sm" href="${googleFlightsUrl(r, "")}" target="_blank" rel="noopener">All Airlines ↗</a>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <a class="btn btn-secondary btn-sm" href="${tripComUrl(r)}" target="_blank" rel="noopener">Trip.com ↗</a>
+              <a class="btn btn-primary btn-sm" href="${googleFlightsUrl(r, "")}" target="_blank" rel="noopener">All Airlines ↗</a>
+            </div>
           </div>
         </article>`;
       })
