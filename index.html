@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIA Student Flight Tracker — China (7–27 Mar) &amp; Vietnam (Mar–Apr 2027)</title>
-  <link rel="stylesheet" href="css/styles.css?v=4" />
+  <title>SIA Flight Tracker — China &amp; Vietnam (Sorted by Flight Time)</title>
+  <link rel="stylesheet" href="css/styles.css?v=5" />
 </head>
 <body>
   <div class="app-shell">
@@ -13,88 +13,88 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">SQ</div>
         <div>
-          <div class="brand-title">SIA Student Flight Tracker</div>
-          <div class="brand-sub">China (<strong>7–27 Mar 2027</strong>) &middot; Vietnam (<strong>Mar–Apr 2027</strong>) &middot; Adult Full vs. Student Prices &middot; Non-Stop</div>
+          <div class="brand-title">Singapore Airlines Flight Tracker</div>
+          <div class="brand-sub">China (<strong>7–27 Mar 2027</strong>) &middot; Vietnam (<strong>Mar–Apr 2027</strong>) &middot; Non-stop round-trip (10+ days)</div>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <div class="sync-pill" id="syncPill" title="Last live price check timestamp">
+        <div class="sync-pill" id="syncPill" title="When prices were last checked">
           <span class="dot"></span>
           <span id="lastUpdatedText">Loading...</span>
         </div>
-        <button class="btn btn-secondary" id="openLogModalBtn" type="button">+ Log Live Quote</button>
+        <button class="btn btn-secondary" id="openLogModalBtn" type="button">+ Add Quote</button>
         <button class="btn btn-primary" id="refreshBtn" type="button">
-          <span class="btn-icon">&#x21bb;</span> Update Fares
+          <span class="btn-icon">&#x21bb;</span> Refresh Prices
         </button>
       </div>
     </header>
 
     <!-- Main Navigation Tabs -->
     <nav class="main-tabs" role="tablist" aria-label="Dashboard sections">
-      <button class="tab-btn active" data-tab="tracker" role="tab" aria-selected="true">Top Picks &amp; All Flights</button>
-      <button class="tab-btn" data-tab="history" role="tab" aria-selected="false">Price History &amp; Trends</button>
-      <button class="tab-btn" data-tab="memory" role="tab" aria-selected="false">PDF Memory &amp; Playbook</button>
-      <button class="tab-btn" data-tab="automation" role="tab" aria-selected="false">Daily Automation</button>
+      <button class="tab-btn active" data-tab="tracker" role="tab" aria-selected="true">Flights &amp; Top Picks</button>
+      <button class="tab-btn" data-tab="history" role="tab" aria-selected="false">Price History</button>
+      <button class="tab-btn" data-tab="memory" role="tab" aria-selected="false">Trip Budget &amp; Hotels</button>
+      <button class="tab-btn" data-tab="automation" role="tab" aria-selected="false">Auto-Update Info</button>
     </nav>
 
-    <!-- Toast banner -->
     <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite"></div>
 
-    <!-- TAB 1: TOP PICKS & ALL FLIGHTS -->
+    <!-- TAB 1: FLIGHTS & TOP PICKS -->
     <main id="tab-tracker" class="tab-panel active">
-      <!-- Auto-Suggested Most Worth Spotlight (no filtering needed!) -->
-      <section class="picks-section" aria-label="Recommended most worth flights">
+      <!-- Auto-Recommended Spotlight -->
+      <section class="picks-section" aria-label="Recommended best value flights">
         <div class="picks-header">
-          <h2>Recommended — Most Worth Right Now</h2>
-          <span class="picks-sub">Auto-picked for you based on SQ Student price, split hotel + rail cost, duration &amp; value (no filtering needed).</span>
+          <h2>Best Value Picks Right Now</h2>
+          <span class="picks-sub">Picked automatically so you don't have to filter. Compare Adult vs. Student price at a glance.</span>
         </div>
         <div id="picksGrid" class="picks-grid"></div>
       </section>
 
-      <!-- Quick Region Tabs + Collapsible Optional Calculator -->
+      <!-- Simple 1-row Filter & Sort Bar -->
       <div class="quick-bar">
         <div class="region-tabs" id="regionTabs">
-          <button type="button" class="pill-btn active" data-region="ALL">All Routes (11)</button>
+          <button type="button" class="pill-btn active" data-region="ALL">All (11)</button>
           <button type="button" class="pill-btn" data-region="China">China · 7–27 Mar (9)</button>
           <button type="button" class="pill-btn" data-region="Vietnam">Vietnam · Mar–Apr (2)</button>
         </div>
 
-        <select id="sortSelect" class="sort-inline" aria-label="Sort destinations">
-          <option value="worth">Sort: Most Worth Score</option>
-          <option value="studentFare">Sort: Lowest Student Flight</option>
-          <option value="listedFare">Sort: Lowest Adult Full Price</option>
-          <option value="allIn">Sort: Lowest All-In Trip</option>
-          <option value="drop">Sort: Biggest Drop vs Dec 20</option>
-          <option value="duration">Sort: Shortest Flight</option>
+        <select id="sortSelect" class="sort-inline" aria-label="Sort flights">
+          <option value="time">Sort: Flight Time (Earliest → Latest)</option>
+          <option value="worth">Sort: Most Worth (Best Value)</option>
+          <option value="studentFare">Sort: Lowest Student Price</option>
+          <option value="listedFare">Sort: Lowest Adult Price</option>
+          <option value="allIn">Sort: Lowest Total Trip Cost</option>
         </select>
       </div>
 
+      <!-- Optional settings tucked neatly away -->
       <details class="settings-drawer">
-        <summary>Adjust Student Discount (10–20%), Hotel Room Split &amp; Trip Length <span class="summary-chip" id="settingsSummary">10% base · Split 2 pax · 11d</span></summary>
+        <summary>
+          <span>Optional Settings: Student Discount, Hotel Sharing &amp; Trip Days</span>
+          <span class="summary-chip" id="settingsSummary">10% discount · Share 2 pax · 11 days</span>
+        </summary>
         <div class="controls-card nested-controls">
           <div class="controls-row">
             <div class="control-group">
-              <label for="tripDays">Trip Length for All-In Est.: <strong id="tripDaysLabel">11 days (10 nights)</strong></label>
+              <label for="tripDays">Trip Length (for total trip estimate): <strong id="tripDaysLabel">11 days (10 nights)</strong></label>
               <input type="range" id="tripDays" min="10" max="21" step="1" value="11" />
             </div>
             <div class="control-group">
-              <label for="roomSplit">Hotel Room Split</label>
+              <label for="roomSplit">Hotel Room Sharing</label>
               <div class="segmented" id="roomSplit">
                 <button type="button" data-split="1">Solo</button>
-                <button type="button" data-split="2" class="active">2 Pax</button>
-                <button type="button" data-split="3">3 Pax</button>
+                <button type="button" data-split="2" class="active">2 People</button>
+                <button type="button" data-split="3">3 People</button>
               </div>
             </div>
             <div class="control-group discount-group">
-              <label for="discountPct">
-                Student Discount: <strong id="discountPctLabel">10%</strong>
-              </label>
+              <label for="discountPct">Student Discount: <strong id="discountPctLabel">10%</strong></label>
               <div class="discount-inline">
                 <input type="range" id="discountPct" min="10" max="20" step="1" value="10" />
                 <select id="discountMode" aria-label="Discount calculation basis">
-                  <option value="base">Off Base Fare (~72%)</option>
-                  <option value="total">Off Full Price</option>
+                  <option value="base">Off base fare (~72%)</option>
+                  <option value="total">Off full price</option>
                 </select>
               </div>
             </div>
@@ -103,37 +103,37 @@
             <div class="control-group toggle-group">
               <label class="checkbox-pill">
                 <input type="checkbox" id="applyToPromo" />
-                <span>Apply discount to likely Promo fares</span>
+                <span>Apply discount to promo fares</span>
               </label>
               <label class="checkbox-pill">
                 <input type="checkbox" id="excludeEsim" checked />
-                <span>Exclude eSIM (per PDF)</span>
+                <span>Exclude eSIM cost</span>
               </label>
             </div>
-            <input type="search" id="searchInput" placeholder="Search city, SQ806, airport, rail trip..." aria-label="Search destinations" />
+            <input type="search" id="searchInput" placeholder="Search city or flight number (e.g. Beijing, SQ806)..." aria-label="Search destinations" />
           </div>
         </div>
       </details>
 
       <!-- Route Cards Grid -->
       <section class="section-heading">
-        <h2>All Destinations <span id="visibleCount" class="count-badge">11</span></h2>
-        <span class="hint-text">Every card shows <strong>Adult Full vs. Student Price</strong>, flight number, timing &amp; timestamp. Click <strong>Compare Airlines</strong> to expand.</span>
+        <h2>All Flights <span id="visibleCount" class="count-badge">11</span></h2>
+        <span class="hint-text">Ordered by <strong>departure flight time</strong>. Click <strong>Compare airlines</strong> on any card to see other airlines &amp; price differences.</span>
       </section>
       <section id="routesGrid" class="routes-grid" aria-live="polite"></section>
 
-      <!-- All-In Cost Comparison Chart -->
-      <section class="card chart-section" style="margin-top:20px;">
+      <!-- Total Trip Cost Comparison Chart -->
+      <section class="card chart-section" style="margin-top:22px;">
         <div class="card-header">
           <div>
-            <h2>All-In Trip Cost Breakdown (<span id="chartSubtitle">11 days &middot; Split 2 ways &middot; Excl. eSIM</span>)</h2>
-            <p class="card-desc">Stacked per-person estimate in SGD combining SQ student flight, split hotel nights, rail side trips, and on-the-ground expenses.</p>
+            <h2>Estimated Total Trip Cost (<span id="chartSubtitle">11 days &middot; 2 people sharing &middot; No eSIM</span>)</h2>
+            <p class="card-desc">Per-person estimate in SGD: Student flight + shared hotel + trains + daily spending.</p>
           </div>
           <div class="legend">
             <span><i class="swatch sw-flight"></i>SQ Student Flight</span>
-            <span><i class="swatch sw-hotel"></i>Hotels</span>
-            <span><i class="swatch sw-rail"></i>Rail / Side Trips</span>
-            <span><i class="swatch sw-ground"></i>Food, Attractions &amp; Misc</span>
+            <span><i class="swatch sw-hotel"></i>Hotel</span>
+            <span><i class="swatch sw-rail"></i>Trains / Side Trips</span>
+            <span><i class="swatch sw-ground"></i>Food &amp; Spending</span>
           </div>
         </div>
         <div id="costBreakdownChart" class="bar-chart"></div>
@@ -145,12 +145,12 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2>Historical Fare Movement (Adult Full RT, SGD)</h2>
-            <p class="card-desc">Seeded with your PDF snapshots (Earlier Baseline, Dec 20, Dec 26) and automatically appended every morning at 08:00 SGT.</p>
+            <h2>Price History (Adult Full Round-Trip, SGD)</h2>
+            <p class="card-desc">Saved from your PDF checks (Earlier, Dec 20, Dec 26) and updated automatically every morning at 8:00 AM SGT.</p>
           </div>
           <div class="control-group compact">
             <select id="historyRegionFilter" aria-label="Filter history table by region">
-              <option value="ALL">All Routes</option>
+              <option value="ALL">All Destinations</option>
               <option value="China">China Only</option>
               <option value="Vietnam">Vietnam Only</option>
             </select>
@@ -163,19 +163,19 @@
       </div>
     </section>
 
-    <!-- TAB 3: PDF MEMORY & PLAYBOOK -->
+    <!-- TAB 3: TRIP BUDGET & HOTELS -->
     <section id="tab-memory" class="tab-panel">
       <div class="memory-note">
-        <strong>Memory Source:</strong> Loaded from <code>data/memory.json</code> (extracted from your uploaded <em>SIA Student Fares</em> PDF, last captured Dec 26, 2026). All trip budgets default to excluding eSIM, splitting hotels 2 or 3 ways, and KrisFlyer Student perks (40 kg baggage + 1 free date change).
+        <strong>Saved from your PDF notes:</strong> Includes your Beijing hotel picks (with washing machines &amp; rooms for 2–3 people), budget estimates without eSIM, and money-saving tips.
       </div>
 
-      <h2 class="subhead">Smart Routing Playbook</h2>
+      <h2 class="subhead">Money-Saving Tips</h2>
       <div id="playbookGrid" class="playbook-grid"></div>
 
-      <h2 class="subhead">Reference Budgets From Your PDF</h2>
+      <h2 class="subhead">Sample Trip Budgets (Per Person)</h2>
       <div id="budgetsGrid" class="budgets-grid"></div>
 
-      <h2 class="subhead">Shortlisted Beijing Hotels (Twin / Family Rooms + Free Laundry)</h2>
+      <h2 class="subhead">Shortlisted Beijing Hotels (2–3 People + Free Laundry)</h2>
       <div class="card">
         <div class="table-wrap">
           <table class="data-table" id="hotelsTable"></table>
@@ -183,34 +183,37 @@
       </div>
     </section>
 
-    <!-- TAB 4: DAILY AUTOMATION -->
+    <!-- TAB 4: AUTO-UPDATE INFO -->
     <section id="tab-automation" class="tab-panel">
       <div class="automation-grid">
         <article class="card">
-          <h3>Cloud Automation (Active 24/7)</h3>
-          <p class="card-desc">GitHub Actions runs daily at <strong>00:00 UTC (08:00 SGT)</strong>, updates all 11 routes (China 7–27 Mar, Vietnam Mar–Apr), and deploys automatically to <strong>flight.dennixd.org</strong>.</p>
-          <pre class="code-block">Repo:   DenniXDReal/LiveFlightTicket
-Domain: https://flight.dennixd.org/</pre>
+          <h3>Automatic Daily Updates (Online)</h3>
+          <p class="card-desc">This website automatically checks live flight prices every morning at <strong>8:00 AM SGT</strong> — you don't need to leave your computer on.</p>
+          <pre class="code-block">Website: https://flight.dennixd.org/
+China:   7 Mar – 27 Mar 2027 (min 10 days)
+Vietnam: Mar – Apr 2027 (min 10 days)</pre>
         </article>
 
         <article class="card">
-          <h3>Local Windows Task (Optional)</h3>
-          <p class="card-desc">Registered on your PC to run daily at <strong>08:00</strong> and update your local copy:</p>
-          <pre class="code-block">cd C:\Users\denni\Downloads\LiveFlightTicket
-start.bat</pre>
+          <h3>Before You Book</h3>
+          <ul class="clean-list">
+            <li>Click <strong>View on Google Flights ↗</strong> to see the exact flight already filled in.</li>
+            <li>Log in to <strong>KrisFlyer Student Privileges</strong> to confirm your 10–20% student discount, 40 kg baggage, and 1 free date change.</li>
+            <li>Budget airlines (Scoot, Spring) are marked clearly because checked baggage costs extra.</li>
+          </ul>
         </article>
       </div>
     </section>
 
     <footer class="footer">
-      <span>SIA Student Flight Tracker &middot; China: 7–27 Mar 2027 &middot; Vietnam: Mar–Apr 2027 &middot; Verify live seat inventory on </span>
+      <span>Singapore Airlines Flight Tracker &middot; Always verify final seat price on </span>
       <a href="https://www.singaporeair.com/en_UK/sg/plan-travel/promotions/student-privileges/" target="_blank" rel="noopener">KrisFlyer Student Privileges</a>
       <span> before booking.</span>
     </footer>
   </div>
 
-  <!-- Floating Compare Drawer -->
-  <div id="compareBar" class="compare-bar hidden" role="region" aria-label="Selected routes comparison">
+  <!-- Floating Compare Bar -->
+  <div id="compareBar" class="compare-bar hidden" role="region" aria-label="Selected flights comparison">
     <div class="compare-bar-info">
       <strong id="compareCount">0 selected</strong>
       <span id="compareChips" class="compare-chips"></span>
@@ -236,7 +239,7 @@ start.bat</pre>
   <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
     <div class="modal-box">
       <div class="modal-header">
-        <h2 id="detailModalTitle">Route Details</h2>
+        <h2 id="detailModalTitle">Trip Cost Breakdown</h2>
         <button type="button" class="icon-close" data-close="detailModal" aria-label="Close">&times;</button>
       </div>
       <div id="detailModalBody"></div>
@@ -247,13 +250,13 @@ start.bat</pre>
   <div id="logModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
     <div class="modal-box modal-narrow">
       <div class="modal-header">
-        <h2 id="logModalTitle">Log Live Fare Quote</h2>
+        <h2 id="logModalTitle">Add Live Price Quote</h2>
         <button type="button" class="icon-close" data-close="logModal" aria-label="Close">&times;</button>
       </div>
       <form id="logFareForm" class="form-stack">
-        <p class="card-desc">Checked <code>singaporeair.com</code> or KrisFlyer Student Portal? Save the live price straight into your tracker &amp; history log.</p>
+        <p class="card-desc">Spotted a newer price on Singapore Airlines? Save it here.</p>
         <div class="control-group">
-          <label for="logRouteCode">Destination Route</label>
+          <label for="logRouteCode">Destination</label>
           <select id="logRouteCode" required></select>
         </div>
         <div class="control-group">
@@ -261,17 +264,17 @@ start.bat</pre>
           <input type="number" id="logPrice" min="100" max="3000" step="1" placeholder="e.g. 425" required />
         </div>
         <div class="control-group">
-          <label for="logNote">Optional Note (dates / fare brand)</label>
-          <input type="text" id="logNote" placeholder="e.g. Economy Standard Mar 14–24" />
+          <label for="logNote">Optional Note (dates / fare type)</label>
+          <input type="text" id="logNote" placeholder="e.g. Mar 14–24 Economy Standard" />
         </div>
         <div class="form-actions">
           <button type="button" class="btn btn-secondary" data-close="logModal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Quote</button>
+          <button type="submit" class="btn btn-primary">Save</button>
         </div>
       </form>
     </div>
   </div>
 
-  <script src="js/app.js?v=4"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

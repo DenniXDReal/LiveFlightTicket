@@ -137,10 +137,14 @@ def _safe_parse_google_flights_html(
                 last_leg = legs[-1]
                 dt_raw = first_leg[8] if len(first_leg) > 8 else None
                 at_raw = last_leg[10] if len(last_leg) > 10 else None
-                if isinstance(dt_raw, list) and len(dt_raw) >= 2:
-                    dep_t = f"{int(dt_raw[0] or 0):02d}:{int(dt_raw[1] or 0):02d}"
-                if isinstance(at_raw, list) and len(at_raw) >= 2:
-                    arr_t = f"{int(at_raw[0] or 0):02d}:{int(at_raw[1] or 0):02d}"
+                if isinstance(dt_raw, list) and len(dt_raw) >= 1 and dt_raw[0] is not None:
+                    h = int(dt_raw[0] or 0)
+                    m = int(dt_raw[1] or 0) if len(dt_raw) >= 2 and dt_raw[1] is not None else 0
+                    dep_t = f"{h:02d}:{m:02d}"
+                if isinstance(at_raw, list) and len(at_raw) >= 1 and at_raw[0] is not None:
+                    h = int(at_raw[0] or 0)
+                    m = int(at_raw[1] or 0) if len(at_raw) >= 2 and at_raw[1] is not None else 0
+                    arr_t = f"{h:02d}:{m:02d}"
                 if len(first_leg) > 11:
                     dur = fmt_duration(first_leg[11])
                 if len(first_leg) > 17:
