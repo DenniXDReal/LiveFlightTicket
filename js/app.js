@@ -12,6 +12,7 @@
     applyToPromo: false,
     excludeEsim: true,
     region: "ALL",
+    pickRegion: "ALL",
     search: "",
     sortBy: "time", // Default: follow by flight departure time!
     selectedCompare: new Set(),
@@ -26,6 +27,7 @@
     autoRefreshToggle: document.getElementById("autoRefreshToggle"),
     autoCountdown: document.getElementById("autoCountdown"),
     picksGrid: document.getElementById("picksGrid"),
+    picksTabs: document.getElementById("picksTabs"),
     settingsSummary: document.getElementById("settingsSummary"),
     tripDays: document.getElementById("tripDays"),
     tripDaysLabel: document.getElementById("tripDaysLabel"),
@@ -290,17 +292,36 @@
 
   function renderTopPicks(allComputed) {
     const byWorth = [...allComputed].sort((a, b) => b.worthScore - a.worthScore);
-    const bestChina = byWorth.find((r) => r.region === "China");
-    const bestVietnam = byWorth.find((r) => r.region === "Vietnam");
-    const bestThailand =
-      byWorth.find((r) => r.region === "Thailand" && r.preferred) ||
-      byWorth.find((r) => r.region === "Thailand");
+    let picks = [];
 
-    const picks = [
-      { badge: "🇨🇳 Best China Pick (7–27 Mar)", cls: "pick-overall", r: bestChina },
-      { badge: "🇻🇳 Best Vietnam Pick (Mar–Apr)", cls: "", r: bestVietnam },
-      { badge: "🇹🇭 Best Thailand Pick (Mar–Apr · Preferred)", cls: "", r: bestThailand },
-    ].filter((p) => p.r);
+    if (state.pickRegion === "ALL") {
+      const bestChina = byWorth.find((r) => r.region === "China");
+      const bestVietnam = byWorth.find((r) => r.region === "Vietnam");
+      const bestThailand =
+        byWorth.find((r) => r.region === "Thailand" && r.preferred) ||
+        byWorth.find((r) => r.region === "Thailand");
+      picks = [
+        { badge: "🇨🇳 Best China Pick (7–27 Mar)", cls: "pick-overall", r: bestChina },
+        { badge: "🇻🇳 Best Vietnam Pick (Mar–Apr)", cls: "", r: bestVietnam },
+        { badge: "🇹🇭 Best Thailand Pick (Mar–Apr · Preferred)", cls: "", r: bestThailand },
+      ].filter((p) => p.r);
+    } else {
+      const regionLabel =
+        state.pickRegion === "China"
+          ? "🇨🇳 China (7–27 Mar)"
+          : state.pickRegion === "Vietnam"
+          ? "🇻🇳 Vietnam (Mar–Apr)"
+          : "🇹🇭 Thailand (Mar–Apr)";
+      const topList = byWorth
+        .filter((r) => r.region === state.pickRegion)
+        .sort((a, b) => (b.preferred ? 1 : 0) - (a.preferred ? 1 : 0) || b.worthScore - a.worthScore)
+        .slice(0, 3);
+      picks = topList.map((r, i) => ({
+        badge: `${regionLabel} · #${i + 1}${r.preferred ? " ★ Preferred" : ""}`,
+        cls: i === 0 ? "pick-overall" : "",
+        r,
+      }));
+    }
 
     els.picksGrid.innerHTML = picks
       .map(({ badge, cls, r }) => {
@@ -748,6 +769,17 @@
       btn.classList.add("active");
       recalculateAndRender();
     });
+
+    if (els.picksTabs) {
+      els.picksTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-pick-region]");
+        if (!btn) return;
+        state.pickRegion = btn.dataset.pickRegion;
+        els.picksTabs.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTopPicks(state.computed);
+      });
+    }
 
     els.regionTabs.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-region]");

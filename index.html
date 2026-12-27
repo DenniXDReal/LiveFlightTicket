@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Live Flight Tracker — China, Vietnam &amp; Thailand (26 Routes)</title>
-  <link rel="stylesheet" href="css/styles.css?v=8" />
+  <link rel="stylesheet" href="css/styles.css?v=9" />
 </head>
 <body>
   <div class="app-shell">
@@ -48,8 +48,16 @@
       <!-- Auto-Recommended Spotlight -->
       <section class="picks-section" aria-label="Recommended best value flights">
         <div class="picks-header">
-          <h2>Best Value Picks Right Now</h2>
-          <span class="picks-sub">Picked automatically so you don't have to filter. Compare Adult vs. Student price at a glance.</span>
+          <div>
+            <h2>Best Value Picks Right Now</h2>
+            <span class="picks-sub">Choose a country to see its top 3 best-value flights, or view #1 from each.</span>
+          </div>
+          <div class="picks-tabs" id="picksTabs" role="tablist" aria-label="Filter top picks by country">
+            <button type="button" class="pill-btn active" data-pick-region="ALL">All (Top 1 Each)</button>
+            <button type="button" class="pill-btn" data-pick-region="China">🇨🇳 China</button>
+            <button type="button" class="pill-btn" data-pick-region="Vietnam">🇻🇳 Vietnam</button>
+            <button type="button" class="pill-btn" data-pick-region="Thailand">🇹🇭 Thailand</button>
+          </div>
         </div>
         <div id="picksGrid" class="picks-grid"></div>
       </section>
@@ -280,6 +288,6 @@ Vietnam: Mar – Apr 2027 (min 10 days)</pre>
     </div>
   </div>
 
-  <script src="js/app.js?v=8"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>
