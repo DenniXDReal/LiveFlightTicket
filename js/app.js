@@ -312,7 +312,7 @@
           <div class="pick-reason">${escapeHtml(r.verdict)}</div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:4px;">
             <span class="pick-ts">🕒 ${fmtTimestamp(r.checkedTs)}</span>
-            <a class="btn btn-primary btn-sm" href="${googleFlightsUrl(r)}" target="_blank" rel="noopener">View Flight ↗</a>
+            <a class="btn btn-primary btn-sm" href="${googleFlightsUrl(r, "")}" target="_blank" rel="noopener">All Airlines ↗</a>
           </div>
         </article>`;
       })
@@ -562,7 +562,8 @@
 
           <div class="route-actions">
             <div class="action-links">
-              <a class="btn btn-primary btn-sm" href="${googleFlightsUrl(r)}" target="_blank" rel="noopener">View on Google Flights ↗</a>
+              <a class="btn btn-primary btn-sm" href="${googleFlightsUrl(r, "")}" target="_blank" rel="noopener">All Airlines ↗</a>
+              <a class="btn btn-secondary btn-sm" href="${googleFlightsUrl(r, "SQ")}" target="_blank" rel="noopener">SQ Only ↗</a>
               <a class="btn btn-secondary btn-sm" href="${siaUrl()}" target="_blank" rel="noopener">SIA Student ↗</a>
               <button type="button" class="btn btn-secondary btn-sm" data-detail="${r.code}">Budget</button>
             </div>
@@ -642,7 +643,8 @@
         <strong>eSIM:</strong> ${state.excludeEsim ? "Not included" : fmtSGD(r.esimTotal)}
       </div>
       <div class="form-actions" style="margin-top:14px;">
-        <a class="btn btn-primary" href="${googleFlightsUrl(r)}" target="_blank" rel="noopener">View on Google Flights ↗</a>
+        <a class="btn btn-primary" href="${googleFlightsUrl(r, "")}" target="_blank" rel="noopener">Compare All Airlines ↗</a>
+        <a class="btn btn-secondary" href="${googleFlightsUrl(r, "SQ")}" target="_blank" rel="noopener">SQ Only ↗</a>
         <a class="btn btn-secondary" href="${siaUrl()}" target="_blank" rel="noopener">SIA Student Site ↗</a>
       </div>
     `;
