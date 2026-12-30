@@ -1,11 +1,11 @@
 {
-  "lastUpdated": "2026-12-29T14:08:01+08:00",
+  "lastUpdated": "2026-12-30T13:12:58+08:00",
   "origin": "SIN",
   "airline": "Singapore Airlines",
   "airlineCode": "SQ",
   "currency": "SGD",
-  "updaterMode": "pdf_memory_seed",
-  "notes": "Checked 2026-12-29: preserved last verified fares.",
+  "updaterMode": "live_feed",
+  "notes": "Updated 1/26 routes live at 30 Dec 2026, 13:12 SGT (China: 7–27 Mar 2027, Vietnam: Mar–Apr 2027).",
   "routes": [
     {
       "code": "PEK",
@@ -170,8 +170,8 @@
       "sampleTimes": "SQ846 2:10 AM–6:55 AM",
       "durationHours": 4.75,
       "durationLabel": "4h 45m",
-      "publicFareSGD": 698,
-      "publicFareHighSGD": 698,
+      "publicFareSGD": 646,
+      "publicFareHighSGD": 646,
       "dec20FareSGD": 511,
       "baselineFareSGD": 627,
       "isPromoLikely": false,
@@ -179,7 +179,7 @@
       "sampleReturnDate": "2027-03-27",
       "sampleDays": 10,
       "source": "live_feed",
-      "sourceLabel": "Live (2026-12-28)",
+      "sourceLabel": "Live (2026-12-30)",
       "weatherMarch": "Mild cool, 10°C – 18°C",
       "hotelPerRoomSGD": 58,
       "hotelRangeLabel": "SGD 45–70",
@@ -206,7 +206,7 @@
           "flightNumber": "SQ846",
           "isSQ": true,
           "isLCC": false,
-          "priceSGD": 698,
+          "priceSGD": 646,
           "departTime": "02:10",
           "arrivalTime": "06:55",
           "durationLabel": "4h 45m",
@@ -214,14 +214,14 @@
           "stops": 0,
           "departDate": "2027-03-18",
           "returnDate": "2027-03-27",
-          "checkedAt": "2026-12-28T00:49:14+08:00"
+          "checkedAt": "2026-12-30T13:12:58+08:00"
         }
       ],
       "scanWindowLabel": "7 Mar – 27 Mar 2027",
       "sqFlightNumber": "SQ846",
       "sqDepartTime": "02:10",
       "sqArrivalTime": "06:55",
-      "checkedAt": "2026-12-28T00:49:14+08:00",
+      "checkedAt": "2026-12-30T13:12:58+08:00",
       "anchorIsSQ": true,
       "anchorAirline": "Singapore Airlines"
     },
