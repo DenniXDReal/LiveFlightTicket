@@ -1,11 +1,11 @@
 {
-  "lastUpdated": "2026-12-31T13:16:30+08:00",
+  "lastUpdated": "2027-01-01T13:39:55+08:00",
   "origin": "SIN",
   "airline": "Singapore Airlines",
   "airlineCode": "SQ",
   "currency": "SGD",
-  "updaterMode": "live_feed",
-  "notes": "Updated 1/26 routes live at 31 Dec 2026, 13:16 SGT (China: 7–27 Mar 2027, Vietnam: Mar–Apr 2027).",
+  "updaterMode": "pdf_memory_seed",
+  "notes": "Checked 2027-01-01: preserved last verified fares.",
   "routes": [
     {
       "code": "PEK",
